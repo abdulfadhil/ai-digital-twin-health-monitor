@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local databases and logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+error_log.txt
+
+# Local datasets and generated outputs
+data/raw/*
+data/processed/*
+output_charts/*
+!output_charts/.gitkeep
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local backups and verification output
+*.bak
+*.backup
+windows-verification-report.txt
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Timestamped local backups
+TEST_REPORT.before-*.md
+health_monitor_app.before-*.html

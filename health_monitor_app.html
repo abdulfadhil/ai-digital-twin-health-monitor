@@ -1,0 +1,3504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Digital Twin Health Monitor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:         #080c10;
+  --surface:    #0d1117;
+  --card:       #111820;
+  --card2:      #161e28;
+  --border:     #1e2d3d;
+  --border2:    #243344;
+  --bio:        #00ff9d;
+  --bio-dim:    #00c87a;
+  --bio-glow:   rgba(0,255,157,0.15);
+  --bio-glow2:  rgba(0,255,157,0.06);
+  --pulse:      #00d4ff;
+  --warn:       #ff9f43;
+  --danger:     #ff4757;
+  --violet:     #a29bfe;
+  --text:       #cdd9e5;
+  --text2:      #768a9e;
+  --text3:      #4a5f70;
+  --mono:       'Space Mono', monospace;
+  --sans:       'DM Sans', sans-serif;
+  --r:          10px;
+  --r2:         16px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+.page { display: none; min-height: 100vh; }
+.page.active { display: flex; }
+
+#page-login {
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.login-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 60% 50% at 20% 30%, rgba(0,255,157,0.07) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 40% at 80% 70%, rgba(0,212,255,0.07) 0%, transparent 60%),
+    var(--bg);
+}
+
+/* Grid lines */
+.login-bg::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 60px 60px;
+  opacity: 0.3;
+}
+
+.login-wrap {
+  position: relative;
+  z-index: 2;
+  width: 420px;
+  animation: fadeUp 0.6s ease both;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.login-logo {
+  text-align: center;
+  margin-bottom: 32px;
+}
+.login-logo .pulse-ring {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  background: var(--bio-glow2);
+  border: 1px solid var(--bio);
+  font-size: 2rem;
+  margin-bottom: 16px;
+  position: relative;
+  animation: ringPulse 2.5s ease-in-out infinite;
+}
+@keyframes ringPulse {
+  0%,100% { box-shadow: 0 0 0 0 var(--bio-glow); }
+  50%      { box-shadow: 0 0 0 16px transparent; }
+}
+.login-logo h1 {
+  font-family: var(--mono);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--bio);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.login-logo p { font-size: 0.78rem; color: var(--text2); margin-top: 4px; }
+
+.login-card {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: var(--r2);
+  padding: 36px;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,255,157,0.04);
+}
+
+.role-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 28px;
+  background: var(--surface);
+  border-radius: var(--r);
+  padding: 5px;
+  border: 1px solid var(--border);
+}
+.role-tab {
+  padding: 10px;
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: var(--text2);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.25s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.role-tab.active {
+  background: var(--card2);
+  color: var(--bio);
+  border: 1px solid rgba(0,255,157,0.2);
+}
+.role-tab:hover:not(.active) { color: var(--text); }
+
+.field-group { margin-bottom: 20px; }
+.field-group label {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text2);
+  margin-bottom: 8px;
+}
+.field-group input {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  padding: 12px 16px;
+  outline: none;
+  transition: all 0.2s;
+}
+.field-group input:focus { border-color: var(--bio); box-shadow: 0 0 0 3px var(--bio-glow2); }
+.field-group input::placeholder { color: var(--text3); }
+
+.btn-login {
+  width: 100%;
+  padding: 14px;
+  background: var(--bio);
+  border: none;
+  border-radius: var(--r);
+  color: #080c10;
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.25s;
+  margin-top: 8px;
+}
+.btn-login:hover { background: var(--bio-dim); transform: translateY(-1px); box-shadow: 0 8px 24px var(--bio-glow); }
+
+.login-hint {
+  font-size: 0.72rem;
+  color: var(--text3);
+  text-align: center;
+  margin-top: 20px;
+  font-family: var(--mono);
+}
+.login-hint span { color: var(--bio); }
+
+.login-error {
+  background: rgba(255,71,87,0.1);
+  border: 1px solid var(--danger);
+  border-radius: 8px;
+  padding: 10px 14px;
+  color: var(--danger);
+  font-size: 0.78rem;
+  font-family: var(--mono);
+  margin-top: 12px;
+  display: none;
+}
+
+.app-shell {
+  flex-direction: column;
+  min-height: 100vh;
+  width: 100%;
+}
+
+.topbar {
+  height: 56px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.topbar-logo {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--bio);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.topbar-logo .dot {
+  width: 8px; height: 8px;
+  background: var(--bio);
+  border-radius: 50%;
+  animation: blink 1.8s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+.topbar-title {
+  font-size: 0.82rem;
+  color: var(--text2);
+  font-family: var(--mono);
+  flex: 1;
+}
+.topbar-role {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 20px;
+  border: 1px solid;
+}
+.topbar-role.patient { color: var(--bio); border-color: rgba(0,255,157,0.3); background: rgba(0,255,157,0.06); }
+.topbar-role.admin   { color: var(--pulse); border-color: rgba(0,212,255,0.3); background: rgba(0,212,255,0.06); }
+
+.topbar-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  color: var(--text2);
+}
+.avatar {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-family: var(--mono);
+}
+.avatar.patient { background: rgba(0,255,157,0.15); color: var(--bio); border: 1px solid rgba(0,255,157,0.3); }
+.avatar.admin   { background: rgba(0,212,255,0.15); color: var(--pulse); border: 1px solid rgba(0,212,255,0.3); }
+
+.btn-logout {
+  background: transparent;
+  border: 1px solid var(--border2);
+  border-radius: 7px;
+  color: var(--text2);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-logout:hover { border-color: var(--danger); color: var(--danger); }
+
+.app-body { display: flex; flex: 1; overflow: hidden; }
+
+.sidebar {
+  width: 220px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  padding: 20px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: var(--r);
+  color: var(--text2);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid transparent;
+  font-family: var(--sans);
+  font-weight: 500;
+}
+.nav-item:hover { background: var(--card); color: var(--text); }
+.nav-item.active {
+  background: var(--bio-glow2);
+  color: var(--bio);
+  border-color: rgba(0,255,157,0.15);
+}
+.nav-item.active.admin-nav {
+  background: rgba(0,212,255,0.06);
+  color: var(--pulse);
+  border-color: rgba(0,212,255,0.15);
+}
+.nav-icon { font-size: 1rem; width: 20px; text-align: center; }
+
+.sidebar-section {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text3);
+  padding: 12px 14px 6px;
+}
+
+.main-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 28px 32px;
+}
+
+.subpage { display: none; }
+.subpage.active { display: block; }
+
+.page-header {
+  margin-bottom: 28px;
+}
+.page-header h2 {
+  font-family: var(--mono);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 0.02em;
+}
+.page-header p {
+  font-size: 0.82rem;
+  color: var(--text2);
+  margin-top: 4px;
+}
+.page-header .breadcrumb {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  color: var(--text3);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.breadcrumb span { color: var(--bio); }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 22px 26px;
+}
+.card-title {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text2);
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.card-title .ct-icon { color: var(--bio); }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+
+.stat-tile {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: var(--r2);
+  padding: 18px 20px;
+  position: relative;
+  overflow: hidden;
+}
+.stat-tile::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--bio);
+}
+.stat-tile.warn::before  { background: var(--warn); }
+.stat-tile.danger::before{ background: var(--danger); }
+.stat-tile.info::before  { background: var(--pulse); }
+.stat-tile.violet::before{ background: var(--violet); }
+
+.stat-label {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text2);
+  margin-bottom: 8px;
+}
+.stat-value {
+  font-family: var(--mono);
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1;
+}
+.stat-value.bio    { color: var(--bio); }
+.stat-value.warn   { color: var(--warn); }
+.stat-value.danger { color: var(--danger); }
+.stat-value.pulse  { color: var(--pulse); }
+.stat-sub { font-size: 0.72rem; color: var(--text2); margin-top: 6px; }
+.stat-badge {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 20px;
+  margin-top: 6px;
+}
+.badge-low      { background: rgba(0,255,157,0.12); color: var(--bio); border: 1px solid rgba(0,255,157,0.3); }
+.badge-moderate { background: rgba(255,159,67,0.12); color: var(--warn); border: 1px solid rgba(255,159,67,0.3); }
+.badge-high     { background: rgba(255,71,87,0.12); color: var(--danger); border: 1px solid rgba(255,71,87,0.3); }
+.badge-critical { background: rgba(255,71,87,0.2); color: var(--danger); border: 1px solid var(--danger); animation: flashBorder 1s ease infinite; }
+@keyframes flashBorder { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+.form-section { margin-bottom: 28px; }
+.form-section-title {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bio);
+  border-bottom: 1px solid var(--bio-glow);
+  padding-bottom: 8px;
+  margin-bottom: 16px;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 14px;
+}
+.f-field label {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text2);
+  margin-bottom: 6px;
+}
+.f-field input, .f-field select {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  padding: 10px 12px;
+  outline: none;
+  transition: all 0.2s;
+  -webkit-appearance: none;
+}
+.f-field input:focus, .f-field select:focus {
+  border-color: var(--bio);
+  box-shadow: 0 0 0 3px var(--bio-glow2);
+}
+.f-field select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23768a9e' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 32px;
+}
+
+.btn-primary {
+  background: var(--bio);
+  color: #080c10;
+  border: none;
+  border-radius: var(--r);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 12px 24px;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.btn-primary:hover { background: var(--bio-dim); transform: translateY(-1px); box-shadow: 0 6px 20px var(--bio-glow); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text2);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 12px 24px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-ghost:hover { border-color: var(--bio); color: var(--bio); }
+
+.risk-row { margin-bottom: 14px; }
+.risk-row .rl { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; font-size: 0.8rem; }
+.risk-row .rl-label { font-family: var(--mono); font-size: 0.7rem; color: var(--text2); }
+.risk-row .rl-val   { font-family: var(--mono); font-size: 0.75rem; font-weight: 700; }
+.rbar-bg { background: var(--surface); border-radius: 100px; height: 6px; overflow: hidden; }
+.rbar-fill { height: 100%; border-radius: 100px; transition: width 1s cubic-bezier(.4,0,.2,1); }
+
+.dt-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.dt-table thead th {
+  background: var(--surface);
+  color: var(--text2);
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 10px 14px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  font-weight: 700;
+}
+.dt-table tbody td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+}
+.dt-table tbody tr:hover td { background: rgba(255,255,255,0.02); }
+.dt-table tbody tr:last-child td { border-bottom: none; }
+
+.timeline { position: relative; padding-left: 20px; }
+.timeline::before { content:''; position:absolute; left:6px; top:0; bottom:0; width:1px; background: var(--border2); }
+.tl-item {
+  position: relative;
+  margin-bottom: 14px;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 12px 16px;
+}
+.tl-item::before {
+  content:'';
+  position: absolute;
+  left: -17px; top: 14px;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--bio);
+  border: 2px solid var(--card);
+}
+.tl-date { font-family: var(--mono); font-size: 0.65rem; color: var(--text3); margin-bottom: 4px; }
+.tl-score { float:right; font-family: var(--mono); font-weight: 700; color: var(--bio); font-size: 0.9rem; }
+.tl-risks { font-family: var(--mono); font-size: 0.68rem; color: var(--text2); margin-top: 6px; }
+
+.info-box {
+  border-radius: var(--r);
+  padding: 12px 16px;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.info-box.info    { background: rgba(0,212,255,0.07); border: 1px solid rgba(0,212,255,0.2); color: var(--pulse); }
+.info-box.warning { background: rgba(255,159,67,0.07); border: 1px solid rgba(255,159,67,0.2); color: var(--warn); }
+.info-box.success { background: rgba(0,255,157,0.07); border: 1px solid rgba(0,255,157,0.2); color: var(--bio); }
+.info-box.locked  { background: rgba(162,155,254,0.07); border: 1px solid rgba(162,155,254,0.2); color: var(--violet); }
+
+.rec-list { list-style: none; }
+.rec-list li {
+  padding: 10px 14px 10px 18px;
+  border-left: 2px solid var(--bio);
+  background: var(--card2);
+  border-radius: 0 8px 8px 0;
+  font-size: 0.8rem;
+  margin-bottom: 8px;
+  line-height: 1.5;
+  color: var(--text);
+}
+.rec-list li::before { content: ' '; color: var(--bio); font-weight: 700; }
+
+canvas { display: block; }
+
+.gauge-wrap { text-align: center; padding: 8px; }
+.gauge-num { font-family: var(--mono); font-size: 2.4rem; font-weight: 700; color: var(--bio); }
+.gauge-sub { font-family: var(--mono); font-size: 0.65rem; color: var(--text3); letter-spacing: 0.08em; text-transform: uppercase; }
+
+.ro-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(162,155,254,0.06);
+  border: 1px solid rgba(162,155,254,0.2);
+  border-radius: var(--r);
+  padding: 10px 16px;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  color: var(--violet);
+  margin-bottom: 20px;
+}
+
+.patient-select-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--card2);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  padding: 10px 16px;
+  margin-bottom: 22px;
+}
+.patient-select-bar label { font-family: var(--mono); font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text2); }
+.patient-select-bar select {
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 7px;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  padding: 7px 28px 7px 10px;
+  outline: none;
+  cursor: pointer;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23768a9e' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  transition: border-color 0.2s;
+}
+.patient-select-bar select:focus { border-color: var(--pulse); outline: none; }
+.patient-count { font-family: var(--mono); font-size: 0.65rem; color: var(--text3); margin-left: auto; }
+
+#toast {
+  position: fixed; bottom: 28px; right: 28px;
+  background: var(--card);
+  border: 1px solid var(--bio);
+  color: var(--bio);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  padding: 12px 18px;
+  border-radius: var(--r);
+  box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: all 0.3s;
+  pointer-events: none;
+  z-index: 999;
+  max-width: 320px;
+}
+#toast.show { opacity: 1; transform: translateY(0); }
+
+.admin-accent { color: var(--pulse) !important; }
+.admin-accent::before { color: var(--pulse) !important; }
+
+.empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--text3);
+}
+.empty-state .ei { font-size: 2.5rem; margin-bottom: 12px; opacity: 0.5; }
+.empty-state p { font-size: 0.82rem; }
+
+.divider { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+
+.gap-20 { margin-bottom: 20px; }
+.gap-24 { margin-bottom: 24px; }
+
+@media (max-width: 900px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
+  .sidebar { width: 190px; }
+  .main-area { padding: 20px 18px; }
+}
+@media (max-width: 640px) {
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+}
+
+
+/* Device panel strip on entry page */
+.iot-panel {
+  background: linear-gradient(135deg, #0a1628 0%, #0d1f35 100%);
+  border: 1px solid #1e3a5f;
+  border-radius: var(--r2);
+  padding: 20px 24px;
+  margin-bottom: 22px;
+  position: relative;
+  overflow: hidden;
+}
+.iot-panel::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--pulse), var(--bio), var(--pulse));
+  background-size: 200% 100%;
+  animation: shimmer 3s linear infinite;
+}
+@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+.iot-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+.iot-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--pulse);
+}
+.iot-title .iot-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--pulse);
+  animation: blink 1.4s ease-in-out infinite;
+}
+.iot-status-bar {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  color: var(--text3);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.iot-status-bar .connected { color: var(--bio); }
+.iot-status-bar .disconnected { color: var(--text3); }
+
+/* Device grid */
+.device-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+/* Individual device card */
+.device-card {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: var(--r2);
+  padding: 16px 18px;
+  position: relative;
+  transition: all 0.3s cubic-bezier(.4,0,.2,1);
+  overflow: hidden;
+}
+.device-card.connected {
+  border-color: rgba(0,212,255,0.35);
+  background: linear-gradient(135deg, #0d1b2a 0%, #0a1f30 100%);
+}
+.device-card.syncing {
+  border-color: rgba(0,255,157,0.4);
+  background: linear-gradient(135deg, #0a1e18 0%, #0c2010 100%);
+}
+.device-card.error {
+  border-color: rgba(255,71,87,0.35);
+}
+.device-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at top right, rgba(0,212,255,0.04), transparent 60%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.device-card.connected::after { opacity: 1; }
+
+/* Device icon area */
+.device-icon-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.device-icon {
+  width: 44px; height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transition: all 0.3s;
+  position: relative;
+}
+.device-card.connected .device-icon {
+  background: rgba(0,212,255,0.1);
+  border-color: rgba(0,212,255,0.3);
+  box-shadow: 0 0 16px rgba(0,212,255,0.15);
+}
+.device-card.syncing .device-icon {
+  background: rgba(0,255,157,0.1);
+  border-color: rgba(0,255,157,0.3);
+  box-shadow: 0 0 16px rgba(0,255,157,0.2);
+}
+
+/* Pulse ring on icon when connected */
+.device-icon::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 15px;
+  border: 1.5px solid transparent;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.device-card.connected .device-icon::before,
+.device-card.syncing .device-icon::before {
+  opacity: 1;
+  border-color: var(--pulse);
+  animation: iconPulse 2s ease-in-out infinite;
+}
+.device-card.syncing .device-icon::before { border-color: var(--bio); }
+@keyframes iconPulse {
+  0%,100% { transform: scale(1); opacity: 0.6; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+/* Toggle switch */
+.toggle-switch {
+  position: relative;
+  width: 44px; height: 24px;
+  flex-shrink: 0;
+}
+.toggle-switch input { display: none; }
+.toggle-slider {
+  position: absolute; inset: 0;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(.4,0,.2,1);
+}
+.toggle-slider::before {
+  content: '';
+  position: absolute;
+  left: 3px; top: 3px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: var(--text3);
+  transition: all 0.3s cubic-bezier(.4,0,.2,1);
+}
+.toggle-switch input:checked + .toggle-slider {
+  background: rgba(0,212,255,0.15);
+  border-color: var(--pulse);
+}
+.toggle-switch input:checked + .toggle-slider::before {
+  transform: translateX(20px);
+  background: var(--pulse);
+  box-shadow: 0 0 8px rgba(0,212,255,0.6);
+}
+
+/* Device info */
+.device-name {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 3px;
+}
+.device-model {
+  font-size: 0.7rem;
+  color: var(--text3);
+  margin-bottom: 10px;
+}
+.device-status-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  color: var(--text3);
+  margin-bottom: 10px;
+}
+.status-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--border2);
+  flex-shrink: 0;
+}
+.status-dot.on  { background: var(--bio); box-shadow: 0 0 6px var(--bio); animation: blink 1.5s ease infinite; }
+.status-dot.sync{ background: var(--pulse); box-shadow: 0 0 6px var(--pulse); animation: blink 0.8s ease infinite; }
+.status-dot.err { background: var(--danger); }
+
+/* Live metrics strip on device card */
+.device-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  opacity: 0;
+  max-height: 0;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(.4,0,.2,1);
+}
+.device-card.connected .device-metrics,
+.device-card.syncing .device-metrics {
+  opacity: 1;
+  max-height: 120px;
+}
+.dm-cell {
+  background: var(--surface);
+  border-radius: 7px;
+  padding: 6px 8px;
+  text-align: center;
+}
+.dm-label { font-family: var(--mono); font-size: 0.55rem; color: var(--text3); letter-spacing: 0.1em; text-transform: uppercase; }
+.dm-value { font-family: var(--mono); font-size: 0.85rem; font-weight: 700; color: var(--pulse); margin-top: 2px; }
+.dm-value.bio { color: var(--bio); }
+.dm-value.warn{ color: var(--warn); }
+
+/* Battery bar */
+.battery-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+.battery-icon { font-size: 0.7rem; }
+.battery-bar-bg { flex: 1; height: 4px; background: var(--surface); border-radius: 100px; overflow: hidden; }
+.battery-bar-fill { height: 100%; border-radius: 100px; transition: width 1s ease; }
+.battery-label { font-family: var(--mono); font-size: 0.6rem; color: var(--text3); }
+
+/* Sync button */
+.btn-sync {
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px;
+  background: rgba(0,212,255,0.08);
+  border: 1px solid rgba(0,212,255,0.2);
+  border-radius: 8px;
+  color: var(--pulse);
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: none;
+}
+.device-card.connected .btn-sync,
+.device-card.syncing .btn-sync { display: block; }
+.btn-sync:hover { background: rgba(0,212,255,0.15); border-color: var(--pulse); }
+.btn-sync.syncing-anim { animation: syncSpin 0.6s linear infinite; }
+@keyframes syncSpin { from{letter-spacing:0.08em} 50%{letter-spacing:0.2em} to{letter-spacing:0.08em} }
+
+/* Live data banner */
+.iot-live-banner {
+  background: linear-gradient(90deg, rgba(0,255,157,0.06) 0%, rgba(0,212,255,0.06) 100%);
+  border: 1px solid rgba(0,255,157,0.2);
+  border-radius: var(--r);
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  display: none;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.78rem;
+  color: var(--bio);
+}
+.iot-live-banner.visible { display: flex; }
+.live-pulse {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--bio);
+  flex-shrink: 0;
+  animation: livePulse 1s ease-in-out infinite;
+}
+@keyframes livePulse {
+  0%,100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 rgba(0,255,157,0.4); }
+  50% { transform: scale(1.15); opacity: 0.8; box-shadow: 0 0 0 6px rgba(0,255,157,0); }
+}
+
+/* IoT-filled field indicator */
+.field-iot-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--pulse);
+  background: rgba(0,212,255,0.08);
+  border: 1px solid rgba(0,212,255,0.2);
+  border-radius: 20px;
+  padding: 2px 7px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+/* IoT-autofilled input highlight */
+.f-field input.iot-filled {
+  border-color: rgba(0,212,255,0.4);
+  background: linear-gradient(135deg, var(--surface) 0%, rgba(0,212,255,0.04) 100%);
+  box-shadow: 0 0 0 2px rgba(0,212,255,0.08);
+  transition: all 0.5s;
+}
+
+/* Waveform animation on connected device */
+.device-wave {
+  height: 24px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 6px;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.device-card.syncing .device-wave { opacity: 1; }
+.wave-bar {
+  width: 3px;
+  border-radius: 2px;
+  background: var(--bio);
+  animation: waveAnim 1.2s ease-in-out infinite;
+}
+.wave-bar:nth-child(1){height:6px;animation-delay:0s}
+.wave-bar:nth-child(2){height:14px;animation-delay:0.1s}
+.wave-bar:nth-child(3){height:20px;animation-delay:0.2s}
+.wave-bar:nth-child(4){height:10px;animation-delay:0.3s}
+.wave-bar:nth-child(5){height:22px;animation-delay:0.15s}
+.wave-bar:nth-child(6){height:8px;animation-delay:0.25s}
+.wave-bar:nth-child(7){height:16px;animation-delay:0.05s}
+.wave-bar:nth-child(8){height:12px;animation-delay:0.35s}
+@keyframes waveAnim {
+  0%,100% { transform: scaleY(0.4); opacity: 0.5; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+
+/* IoT Dashboard widget */
+.iot-dash-widget {
+  background: linear-gradient(135deg, #0a1628, #0d1f35);
+  border: 1px solid #1e3a5f;
+  border-radius: var(--r2);
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.iot-dash-widget::before {
+  content: '';
+  position: absolute; top:0; left:0; right:0; height:2px;
+  background: linear-gradient(90deg, var(--pulse), var(--bio));
+}
+
+/* Pacemaker special card */
+.device-card.pacemaker-card {
+  border-color: rgba(255,159,67,0.3);
+  background: linear-gradient(135deg, #1a1500 0%, #201800 100%);
+}
+.device-card.pacemaker-card.connected {
+  border-color: rgba(255,159,67,0.5);
+}
+.device-card.pacemaker-card .device-icon::before { border-color: var(--warn); }
+.device-card.pacemaker-card .toggle-switch input:checked + .toggle-slider {
+  background: rgba(255,159,67,0.15);
+  border-color: var(--warn);
+}
+.device-card.pacemaker-card .toggle-switch input:checked + .toggle-slider::before {
+  background: var(--warn);
+  box-shadow: 0 0 8px rgba(255,159,67,0.6);
+}
+.device-card.pacemaker-card .dm-value { color: var(--warn); }
+.device-card.pacemaker-card .btn-sync {
+  background: rgba(255,159,67,0.08);
+  border-color: rgba(255,159,67,0.2);
+  color: var(--warn);
+}
+.device-card.pacemaker-card .btn-sync:hover {
+  background: rgba(255,159,67,0.15);
+  border-color: var(--warn);
+}
+.pacemaker-alert {
+  background: rgba(255,159,67,0.08);
+  border: 1px solid rgba(255,159,67,0.3);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  color: var(--warn);
+  margin-top: 8px;
+  display: none;
+}
+.device-card.pacemaker-card.connected .pacemaker-alert { display: block; }
+
+/* Last synced badge */
+.last-synced {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  color: var(--text3);
+  margin-top: 6px;
+}
+</style>
+</head>
+<body>
+
+<div id="page-login" class="page active">
+  <div class="login-bg"></div>
+  <div class="login-wrap">
+    <div class="login-logo">
+      <div class="pulse-ring">❤️</div>
+      <h1>Digital Twin Health</h1>
+      <p>AI-Powered Preventive Care Platform</p>
+    </div>
+
+    <div class="login-card">
+      <!-- Mode tabs -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:22px;background:var(--surface);border-radius:var(--r);padding:5px;border:1px solid var(--border)">
+        <button id="mtab-login" style="padding:9px;border-radius:7px;border:none;background:var(--card2);color:var(--bio);font-family:var(--mono);font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;border:1px solid rgba(0,255,157,.2)" onclick="setMode('login')">Sign In</button>
+        <button id="mtab-signup" style="padding:9px;border-radius:7px;border:none;background:transparent;color:var(--text2);font-family:var(--mono);font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;cursor:pointer;transition:all .2s" onclick="setMode('signup')">Register</button>
+      </div>
+
+      <!-- Role tabs -->
+      <div class="role-tabs" id="role-tabs-wrap">
+        <button class="role-tab active" id="tab-patient-login" onclick="setRole('patient')">🧑 Patient</button>
+        <button class="role-tab" id="tab-admin-login" onclick="setRole('admin')" style="color:var(--text2)">🛡️ Admin</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="login-form">
+        <div class="field-group"><label>Username</label><input id="l-user" type="text" placeholder="Enter your username" autocomplete="username"/></div>
+        <div class="field-group"><label>Password</label><input id="l-pass" type="password" placeholder="••••••••" autocomplete="current-password"/></div>
+        <button class="btn-login" onclick="doLogin()">Sign In </button>
+        <div class="login-error" id="login-error"></div>
+        <div class="login-hint" id="login-hint">Enter your registered username and password.</div>
+        <div style="text-align:center;margin-top:12px;font-family:var(--mono);font-size:0.72rem">
+          <a href="#" onclick="setMode('reset'); return false;" style="color:var(--bio);text-decoration:none;display:inline-block">Forgot Password / Change Password?</a>
+        </div>
+      </div>
+
+      <!-- SIGNUP FORM -->
+      <div id="signup-form" style="display:none">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px">
+          <div class="field-group"><label>First Name</label><input id="s-fname" type="text" placeholder="Arjun"/></div>
+          <div class="field-group"><label>Last Name</label><input id="s-lname" type="text" placeholder="Kumar"/></div>
+        </div>
+        <div class="field-group"><label>Username</label><input id="s-user" type="text" placeholder="Choose a unique username"/></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px">
+          <div class="field-group"><label>Password</label><input id="s-pass" type="password" placeholder="At least 8 characters"/></div>
+          <div class="field-group"><label>Confirm Password</label><input id="s-pass2" type="password" placeholder="Repeat"/></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px">
+          <div class="field-group"><label>Date of Birth</label><input id="s-dob" type="date"/></div>
+          <div class="field-group"><label>Gender</label><select id="s-gender" style="width:100%;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);color:var(--text);font-family:var(--mono);font-size:.83rem;padding:11px 14px;outline:none"><option value="1">Male</option><option value="0">Female</option></select></div>
+        </div>
+        <div class="field-group"><label>Phone (optional)</label><input id="s-phone" type="tel" placeholder="+91 98765 43210"/></div>
+        <button class="btn-login" onclick="doSignup()">Create Account </button>
+        <div class="login-error" id="signup-error" style="display:none"></div>
+        <div class="login-error" id="signup-success" style="display:none;background:rgba(0,255,157,.08);border-color:rgba(0,255,157,.3);color:var(--bio)"></div>
+      </div>
+
+      <!-- RESET PASSWORD FORM -->
+      <div id="reset-form" style="display:none">
+        <div class="field-group"><label>Account Username</label><input id="r-user" type="text" placeholder="Your username"/></div>
+        <div class="field-group"><label>Current Password</label>
+          <input id="r-oldpass" type="password" placeholder="Enter your current password"/>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px">
+          <div class="field-group"><label>New Password</label><input id="r-pass" type="password" placeholder="At least 8 characters"/></div>
+          <div class="field-group"><label>Confirm</label><input id="r-pass2" type="password" placeholder="Repeat"/></div>
+        </div>
+        <button class="btn-login" onclick="doReset()">Reset Password </button>
+        <button class="btn-ghost" style="width:100%;margin-top:8px" onclick="setMode('login')">← Back to Login</button>
+        <div class="login-error" id="reset-error" style="display:none"></div>
+        <div class="login-error" id="reset-success" style="display:none;background:rgba(0,255,157,.08);border-color:rgba(0,255,157,.3);color:var(--bio)"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="page-patient" class="page app-shell">
+
+  <div class="topbar">
+    <div class="topbar-logo"><div class="dot"></div> DTH Monitor</div>
+    <div class="topbar-title" id="pt-topbar-title">Patient Portal</div>
+    <span class="topbar-role patient">Patient</span>
+    <div class="topbar-user">
+      <div class="avatar patient" id="pt-avatar">P</div>
+      <span id="pt-username">N/A</span>
+    </div>
+    <button class="btn-logout" onclick="logout()">Logout</button>
+  </div>
+
+  <div class="app-body">
+    <div class="sidebar">
+      <div class="sidebar-section">Overview</div>
+      <div class="nav-item active" onclick="showPatientPage('dashboard')" id="pnav-dashboard">
+        <span class="nav-icon">📊</span> Dashboard
+      </div>
+      <div class="sidebar-section">Daily Entry</div>
+      <div class="nav-item" onclick="showPatientPage('entry')" id="pnav-entry">
+        <span class="nav-icon">📝</span> Log Today's Data
+      </div>
+      <div class="sidebar-section">Results</div>
+      <div class="nav-item" onclick="showPatientPage('results')" id="pnav-results">
+        <span class="nav-icon">📊</span> Risk Analysis
+      </div>
+      <div class="nav-item" onclick="showPatientPage('whatif')" id="pnav-whatif">
+        <span class="nav-icon">🔬</span> What-If Simulator
+      </div>
+      <div class="nav-item" onclick="showPatientPage('history')" id="pnav-history">
+        <span class="nav-icon">📈</span> History
+      </div>
+      <div class="sidebar-section">Devices</div>
+      <div class="nav-item" onclick="showPatientPage('devices')" id="pnav-devices">
+        <span class="nav-icon">📡</span> IoT Devices
+        <span id="iot-nav-badge" style="margin-left:auto;background:rgba(0,212,255,0.15);color:var(--pulse);font-family:var(--mono);font-size:0.58rem;font-weight:700;padding:2px 7px;border-radius:20px;border:1px solid rgba(0,212,255,0.3);display:none">LIVE</span>
+      </div>
+      <div class="sidebar-section">Wellness</div>
+      <div class="nav-item" onclick="showPatientPage('recommendations')" id="pnav-recommendations">
+        <span class="nav-icon">💡</span> Recommendations
+      </div>
+    </div>
+
+    <div class="main-area" id="patient-main">
+
+      <div class="subpage active" id="pp-dashboard">
+        <div class="page-header">
+          <div class="breadcrumb">Patient Portal <span>/ Dashboard</span></div>
+          <h2>Welcome back, <span id="pt-name-greet">Patient</span></h2>
+          <p>Here's your latest health snapshot.</p>
+        </div>
+
+        <div id="pt-no-data" class="info-box info gap-20">
+           ℹ️ <span>No health data logged yet. Go to <strong>Log Today's Data</strong> to get started.</span>
+        </div>
+
+        <div id="pt-dash-content" style="display:none">
+          <div class="grid-4 gap-24" id="pt-stat-tiles"></div>
+
+          <div class="grid-2 gap-20" style="margin-top:20px">
+            <div class="card">
+              <div class="card-title"><span class="ct-icon">◉</span> Health Score</div>
+              <div class="gauge-wrap">
+                <canvas id="pt-gauge" width="220" height="130"></canvas>
+                <div class="gauge-num" id="pt-hs-num">N/A</div>
+                <div class="gauge-sub">out of 100</div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-title"><span class="ct-icon">◉</span> Risk Summary</div>
+              <div id="pt-risk-bars"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subpage" id="pp-entry">
+        <div class="page-header">
+          <div class="breadcrumb">Patient Portal <span>/ Daily Log</span></div>
+          <h2>Log Today's Health Data</h2>
+          <p>Enter your vitals and lifestyle metrics. All data stays private to you.</p>
+        </div>
+
+        <!-- IoT Live Banner -->
+        <div class="iot-live-banner" id="entry-iot-banner">
+          <div class="live-pulse"></div>
+          <span id="entry-iot-banner-text">IoT devices synced. Fields are ready to review.</span>
+          <button onclick="clearIotFields()" style="margin-left:auto;background:transparent;border:none;color:var(--text3);cursor:pointer;font-size:0.75rem;font-family:var(--mono)">✕ Clear</button>
+        </div>
+
+        <div class="info-box success gap-20">
+          🔒 <span>Your health records are stored in the application database and are available to your account and authorised administrators.</span>
+        </div>
+
+        <form onsubmit="return false;">
+          <div class="card gap-20">
+            <div class="form-section">
+              <div class="form-section-title">👤 Demographics (one-time setup)</div>
+              <div class="form-grid">
+                <div class="f-field"><label>Full Name</label><input id="e-name" type="text" placeholder="Your name"/></div>
+                <div class="f-field"><label>Age (yrs)</label><input id="e-age" type="number" min="1" max="120" placeholder="45"/></div>
+                <div class="f-field"><label>Gender</label>
+                  <select id="e-gender"><option value="1">Male</option><option value="0">Female</option></select>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-section-title">💉 Vitals (daily) <span id="vitals-iot-tag" style="display:none" class="field-iot-tag">📡 from device</span></div>
+              <div class="form-grid">
+                <div class="f-field"><label>Systolic BP (mmHg) <span id="bp-iot" class="field-iot-tag" style="display:none">📡</span></label><input id="e-bp" type="number" step="any" placeholder="120"/></div>
+                <div class="f-field"><label>Heart Rate (bpm) <span id="hr-iot" class="field-iot-tag" style="display:none">📡</span></label><input id="e-hr" type="number" step="any" placeholder="72"/></div>
+                <div class="f-field"><label>Blood Sugar (mg/dL) <span id="bs-iot" class="field-iot-tag" style="display:none">📡</span></label><input id="e-bs" type="number" step="any" placeholder="90"/></div>
+                <div class="f-field"><label>Weight / BMI <span id="bmi-iot" class="field-iot-tag" style="display:none">📡</span></label><input id="e-bmi" type="number" step="any" placeholder="22.5"/></div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-section-title">🧪 Lab Values (when available)</div>
+              <div class="form-grid">
+                <div class="f-field"><label>Cholesterol (mg/dL)</label><input id="e-chol" type="number" step="any" placeholder="180"/></div>
+                <div class="f-field"><label>HbA1c (%)</label><input id="e-hba1c" type="number" step="any" placeholder="5.5"/></div>
+                <div class="f-field"><label>Creatinine (mg/dL)</label><input id="e-creat" type="number" step="any" placeholder="1.0"/></div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-section-title">🏃 Lifestyle (daily) <span id="lifestyle-iot-tag" class="field-iot-tag" style="display:none">📡 from device</span></div>
+              <div class="form-grid">
+                <div class="f-field"><label>Smoking</label>
+                  <select id="e-smoke"><option value="0">Non-Smoker</option><option value="1">Smoker</option></select>
+                </div>
+                <div class="f-field"><label>Exercise hrs/wk <span id="exr-iot" class="field-iot-tag" style="display:none">📡</span></label><input id="e-exr" type="number" step="any" placeholder="3"/></div>
+                <div class="f-field"><label>Alcohol units/wk</label><input id="e-alc" type="number" step="any" placeholder="2"/></div>
+                <div class="f-field"><label>Stress Level (1-10) <span id="stress-iot" class="field-iot-tag" style="display:none">📡</span></label><input id="e-stress" type="number" min="1" max="10" step="any" placeholder="4"/></div>
+                <div class="f-field"><label>Sleep hrs/night <span id="sleep-iot" class="field-iot-tag" style="display:none">📡</span></label><input id="e-sleep" type="number" step="any" placeholder="7"/></div>
+              </div>
+            </div>
+
+            <div class="form-section">
+              <div class="form-section-title">🏥 Symptoms & History</div>
+              <div class="form-grid">
+                <div class="f-field"><label>Family Hx CVD</label>
+                  <select id="e-fhx"><option value="0">No</option><option value="1">Yes</option></select>
+                </div>
+                <div class="f-field"><label>Chest Pain today</label>
+                  <select id="e-cp"><option value="0">No</option><option value="1">Yes</option></select>
+                </div>
+                <div class="f-field"><label>Shortness of Breath</label>
+                  <select id="e-sob"><option value="0">No</option><option value="1">Yes</option></select>
+                </div>
+                <div class="f-field"><label>Fatigue</label>
+                  <select id="e-fat"><option value="0">No</option><option value="1">Yes</option></select>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; gap:12px; flex-wrap:wrap;">
+              <button class="btn-primary" onclick="saveEntry()">💾 Save & Analyse</button>
+              <button class="btn-ghost" onclick="loadLastEntry()">↩ Load Last Entry</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="subpage" id="pp-results">
+        <div class="page-header">
+          <div class="breadcrumb">Patient Portal <span>/ Risk Analysis</span></div>
+          <h2>Your Risk Analysis</h2>
+          <p>Model estimates based on your latest profile. These estimates are for demonstration only, not diagnosis or medical advice.</p>
+        </div>
+
+        <div id="pt-results-none" class="info-box info"> <span>Log health data first to see your risk analysis.</span></div>
+        <div id="pt-results-content" style="display:none">
+
+          <div class="grid-4 gap-24" id="pt-risk-tiles"></div>
+
+          <div class="grid-2 gap-20" style="margin-top:20px">
+            <div class="card">
+              <div class="card-title"><span class="ct-icon">◉</span> Detailed Risk Breakdown</div>
+              <div id="pt-risk-detail"></div>
+            </div>
+            <div class="card">
+              <div class="card-title"><span class="ct-icon">◉</span> Combined Risk Indicator</div>
+              <canvas id="pt-radar" width="320" height="260"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subpage" id="pp-whatif">
+        <div class="page-header">
+          <div class="breadcrumb">Patient Portal <span>/ What-If Simulator</span></div>
+          <h2>What-If Risk Simulator</h2>
+          <p>Change selected health values and compare how the model estimates respond.</p>
+        </div>
+
+        <div id="pt-wi-none" class="info-box info"> <span>Log health data first to initialize the simulator with your baseline.</span></div>
+        <div id="pt-wi-content" style="display:none">
+          <div class="grid-2 gap-20">
+            <!-- Interactors -->
+            <div class="card">
+              <div class="card-title"><span class="ct-icon">◉</span> Tweak Predictive Metrics</div>
+              <div class="form-grid" style="margin-top:16px;">
+                <div class="f-field">
+                  <label>Weight / BMI: <span id="wi-bmi-val" style="color:var(--bio)">22.0</span></label>
+                  <input type="range" id="wi-bmi" min="15" max="45" step="0.5" value="22" oninput="updateWhatIf()"/>
+                </div>
+                <div class="f-field">
+                  <label>Systolic BP: <span id="wi-bp-val" style="color:var(--bio)">120</span> mmHg</label>
+                  <input type="range" id="wi-bp" min="90" max="180" step="1" value="120" oninput="updateWhatIf()"/>
+                </div>
+                <div class="f-field">
+                  <label>Heart Rate: <span id="wi-hr-val" style="color:var(--bio)">72</span> bpm</label>
+                  <input type="range" id="wi-hr" min="50" max="150" step="1" value="72" oninput="updateWhatIf()"/>
+                </div>
+                <div class="f-field">
+                  <label>Blood Sugar: <span id="wi-bs-val" style="color:var(--bio)">90</span> mg/dL</label>
+                  <input type="range" id="wi-bs" min="70" max="250" step="1" value="90" oninput="updateWhatIf()"/>
+                </div>
+                <div class="f-field">
+                  <label>Cholesterol: <span id="wi-chol-val" style="color:var(--bio)">180</span> mg/dL</label>
+                  <input type="range" id="wi-chol" min="100" max="300" step="1" value="180" oninput="updateWhatIf()"/>
+                </div>
+                <div class="f-field">
+                  <label>Exercise (hrs/wk): <span id="wi-exr-val" style="color:var(--bio)">3</span></label>
+                  <input type="range" id="wi-exr" min="0" max="15" step="0.5" value="3" oninput="updateWhatIf()"/>
+                </div>
+              </div>
+              <button class="btn-ghost" style="margin-top:16px;width:100%" onclick="resetWhatIf()">↺ Reset to Current Baseline</button>
+            </div>
+
+            <!-- Real-time Predictions -->
+            <div class="card">
+              <div class="card-title"><span class="ct-icon">◉</span> Current Model Estimates</div>
+              <div id="wi-risk-detail" style="margin-top:16px;">
+                <!-- Risk bars go here -->
+              </div>
+              <div style="margin-top:20px;padding:12px;background:var(--surface);border-radius:8px;border:1px solid var(--border)">
+                <div style="font-size:0.7rem;color:var(--text3);margin-bottom:4px;text-transform:uppercase;letter-spacing:1px">Simulated Health Score</div>
+                <div id="wi-hs" style="font-size:2.2rem;font-weight:700;color:var(--bio);font-family:var(--mono)">--</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subpage" id="pp-history">
+        <div class="page-header">
+          <div class="breadcrumb">Patient Portal <span>/ History</span></div>
+          <h2>Health History</h2>
+          <p>Your tracked health score and risk trends over time.</p>
+        </div>
+        <div id="pt-hist-none" class="info-box info"> <span>No history yet. Log data across multiple days to see trends.</span></div>
+        <div id="pt-hist-content" style="display:none">
+          <div class="card gap-20">
+            <div class="card-title"><span class="ct-icon">◉</span> Health Score Trend</div>
+            <canvas id="pt-trend" width="800" height="200" style="max-width:100%"></canvas>
+          </div>
+          <div class="card" style="margin-top:20px">
+            <div class="card-title"><span class="ct-icon">◉</span> Log Entries</div>
+            <div style="overflow-x:auto">
+              <table class="dt-table" id="pt-hist-table">
+                <thead><tr>
+                  <th>Date</th><th>Health Score</th><th>BP</th><th>HR</th>
+                  <th>Heart Disease</th><th>Diabetes</th><th>Stroke</th>
+                </tr></thead>
+                <tbody id="pt-hist-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subpage" id="pp-recommendations">
+        <div class="page-header">
+          <div class="breadcrumb">Patient Portal <span>/ Recommendations</span></div>
+          <h2>Personalised Recommendations</h2>
+          <p>Based on your latest health profile.</p>
+        </div>
+        <div id="pt-rec-none" class="info-box info"> <span>Log health data to receive personalised recommendations.</span></div>
+        <div id="pt-rec-content" style="display:none">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title"><span class="ct-icon">◉</span> Action Items</div>
+              <ul class="rec-list" id="pt-rec-list"></ul>
+            </div>
+            <div class="card">
+              <div class="card-title"><span class="ct-icon">◉</span> Scenario: Best Lifestyle Change</div>
+              <div id="pt-best-scenario"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subpage" id="pp-devices">
+        <div class="page-header">
+          <div class="breadcrumb">Patient Portal <span>/ IoT Devices</span></div>
+          <h2>Connected Health Devices</h2>
+          <p>Enable your wearables and implants to auto-fill your health data.</p>
+        </div>
+
+        <div class="info-box info gap-20">
+           <span>Toggle a device to connect. Once connected, hit <strong>Sync Now</strong> to pull latest readings directly into your health log form.</span>
+        </div>
+
+        <!-- Device Grid -->
+        <div class="device-grid" id="device-grid"></div>
+
+        <!-- Global Sync Bar -->
+        <div style="margin-top:20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+          <button class="btn-primary" onclick="syncAllDevices()" id="btn-sync-all" style="opacity:0.4;pointer-events:none">
+             Sync All Connected Devices
+          </button>
+          <button class="btn-ghost" onclick="showPatientPage('entry')" id="btn-go-entry" style="display:none">
+             Go to Data Entry
+          </button>
+        </div>
+
+        <!-- Connected summary -->
+        <div class="iot-dash-widget" id="iot-summary-widget" style="margin-top:24px;display:none">
+          <div class="card-title" style="margin-bottom:16px"><span style="color:var(--pulse)">◉</span> &nbsp;Last Sync Summary</div>
+          <div class="grid-4" id="iot-summary-grid"></div>
+        </div>
+      </div>
+
+    </div><!-- /patient-main -->
+  </div>
+</div>
+
+<div id="page-admin" class="page app-shell">
+
+  <div class="topbar">
+    <div class="topbar-logo"><div class="dot" style="background:var(--pulse)"></div> DTH Monitor</div>
+    <div class="topbar-title" id="adm-topbar-title">Admin Console</div>
+    <span class="topbar-role admin">Admin</span>
+    <div class="topbar-user">
+      <div class="avatar admin" id="adm-avatar">A</div>
+      <span id="adm-username">admin</span>
+    </div>
+    <button class="btn-logout" onclick="logout()">Logout</button>
+  </div>
+
+  <div class="app-body">
+    <div class="sidebar">
+      <div class="sidebar-section">Overview</div>
+      <div class="nav-item active admin-nav" onclick="showAdminPage('overview')" id="anav-overview">
+        <span class="nav-icon">🏥</span> Overview
+      </div>
+      <div class="sidebar-section">Patients</div>
+      <div class="nav-item" onclick="showAdminPage('patients')" id="anav-patients">
+        <span class="nav-icon">👥</span> All Patients
+      </div>
+      <div class="nav-item" onclick="showAdminPage('viewer')" id="anav-viewer">
+        <span class="nav-icon">🔍</span> Patient Viewer
+      </div>
+      <div class="sidebar-section">Analytics</div>
+      <div class="nav-item" onclick="showAdminPage('analytics')" id="anav-analytics">
+        <span class="nav-icon">📊</span> Analytics
+      </div>
+      <div class="nav-item" onclick="showAdminPage('alerts')" id="anav-alerts">
+        <span class="nav-icon">⚠️</span> Risk Alerts
+      </div>
+    </div>
+
+    <div class="main-area" id="admin-main">
+
+      <div class="subpage active" id="ap-overview">
+        <div class="page-header">
+          <div class="breadcrumb">Admin Console <span>/ Overview</span></div>
+          <h2>System Overview</h2>
+          <p>Read-only summary across all registered patients.</p>
+        </div>
+        <div class="ro-notice">🛡️ Admin view. Read only. Patient data cannot be changed from this console.</div>
+        <div class="grid-4 gap-24" id="adm-overview-tiles"></div>
+        <div class="grid-2 gap-20" style="margin-top:20px">
+          <div class="card">
+            <div class="card-title"><span class="ct-icon">◉</span> Risk Distribution</div>
+            <canvas id="adm-dist-canvas" width="380" height="220"></canvas>
+          </div>
+          <div class="card">
+            <div class="card-title"><span class="ct-icon">◉</span> Recent Activity</div>
+            <div id="adm-activity"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subpage" id="ap-patients">
+        <div class="page-header">
+          <div class="breadcrumb">Admin Console <span>/ All Patients</span></div>
+          <h2>Patient Registry</h2>
+          <p>All registered patients with their latest risk assessments.</p>
+        </div>
+        <div class="ro-notice">🛡️ Read only. You can view but not modify patient entries.</div>
+        <div class="card">
+          <div style="overflow-x:auto">
+            <table class="dt-table" id="adm-patient-table">
+              <thead><tr>
+                <th>Patient ID</th><th>Name</th><th>Age</th><th>Entries</th>
+                <th>Health Score</th><th>HD Risk</th><th>DM Risk</th><th>ST Risk</th>
+                <th>Last Updated</th>
+              </tr></thead>
+              <tbody id="adm-patient-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="subpage" id="ap-viewer">
+        <div class="page-header">
+          <div class="breadcrumb">Admin Console <span>/ Patient Viewer</span></div>
+          <h2>Individual Patient View</h2>
+          <p>Detailed health record for a selected patient.</p>
+        </div>
+        <div class="ro-notice">🛡️ Read only. All fields below cannot be edited.</div>
+        <div class="patient-select-bar">
+          <label>Select Patient</label>
+          <select id="adm-pt-select" onchange="loadAdminPatient()">
+            <option value="">Choose patient</option>
+          </select>
+          <div class="patient-count" id="adm-pt-count">0 patients registered</div>
+        </div>
+
+        <div id="adm-viewer-none" class="empty-state">
+          <div class="ei"></div>
+          <p>Select a patient above to view their health data.</p>
+        </div>
+        <div id="adm-viewer-content" style="display:none">
+          <div class="grid-4 gap-24" id="adm-view-tiles"></div>
+          <div class="grid-2 gap-20" style="margin-top:20px">
+            <div class="card">
+              <div class="card-title"><span class="ct-icon admin-accent">◉</span> Latest Vitals (read-only)</div>
+              <div id="adm-vitals-grid"></div>
+            </div>
+            <div class="card">
+              <div class="card-title"><span class="ct-icon admin-accent">◉</span> Risk Analysis</div>
+              <div id="adm-risk-detail"></div>
+            </div>
+          </div>
+          <div class="card" style="margin-top:20px">
+            <div class="card-title"><span class="ct-icon admin-accent">◉</span> Patient History Log</div>
+            <div style="overflow-x:auto">
+              <table class="dt-table" id="adm-view-table">
+                <thead><tr>
+                  <th>Date</th><th>BP</th><th>HR</th><th>Blood Sugar</th>
+                  <th>BMI</th><th>Health Score</th><th>HD Risk</th><th>ST Risk</th>
+                </tr></thead>
+                <tbody id="adm-view-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="subpage" id="ap-analytics">
+        <div class="page-header">
+          <div class="breadcrumb">Admin Console <span>/ Analytics</span></div>
+          <h2>Population Analytics</h2>
+          <p>Aggregate health insights across all patients.</p>
+        </div>
+        <div class="ro-notice">🛡️ Aggregate read-only view across all patient data.</div>
+        <div class="grid-3 gap-20" id="adm-analytics-tiles"></div>
+        <div class="grid-2 gap-20" style="margin-top:20px">
+          <div class="card">
+            <div class="card-title"><span class="ct-icon admin-accent">◉</span> Avg Risk by Condition</div>
+            <div id="adm-avg-risks"></div>
+          </div>
+          <div class="card">
+            <div class="card-title"><span class="ct-icon admin-accent">◉</span> BMI Distribution</div>
+            <canvas id="adm-bmi-canvas" width="380" height="200"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="subpage" id="ap-alerts">
+        <div class="page-header">
+          <div class="breadcrumb">Admin Console <span>/ Risk Alerts</span></div>
+          <h2>High Risk Alerts</h2>
+          <p>Profiles above the application's configured model thresholds. This is not a clinical alert.</p>
+        </div>
+        <div class="ro-notice">🛡️ Read only alert view. Contact patient or clinician for follow-up.</div>
+        <div id="adm-alerts-list"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+
+<script>
+"use strict";
+
+const API = {
+  async login(username, password, role) {
+    const r = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password, role })
+    });
+    return { ok: r.ok, status: r.status, data: await r.json() };
+  },
+  async register(payload) {
+    const r = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    return { ok: r.ok, status: r.status, data: await r.json() };
+  },
+  async saveRecord(entry) {
+    const r = await fetch('/api/health/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(entry)
+    });
+    return { ok: r.ok, data: await r.json() };
+  },
+  async predictHealth(entry) {
+    const r = await fetch('/api/health/predict', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(entry)
+    });
+    return { ok: r.ok, status: r.status, data: await r.json() };
+  },
+  async getRecords(patientId) {
+    const r = await fetch(`/api/health/records/${patientId}`);
+    if (!r.ok) return [];
+    const d = await r.json();
+    return d.records || [];
+  },
+  async getLatest(patientId) {
+    const recs = await this.getRecords(patientId);
+    return recs.length ? recs[recs.length - 1] : null;
+  },
+  async getPatients() {
+    const r = await fetch('/api/admin/patients');
+    if (!r.ok) return [];
+    const d = await r.json();
+    return d.patients || [];
+  }
+};
+
+let currentUser = null;
+
+let selectedRole = 'patient';
+function setRole(role) {
+  selectedRole = role;
+  const pt=document.getElementById('tab-patient-login'), ad=document.getElementById('tab-admin-login');
+  if(pt){pt.classList.toggle('active',role==='patient'); if(role==='patient') pt.style.cssText=''; else pt.style.color='var(--text2)';}
+  if(ad){ad.classList.toggle('active',role==='admin'); if(role==='admin'){ad.style.color='var(--pulse)';ad.style.borderColor='rgba(0,212,255,.2)';ad.style.background='var(--card2)';}else{ad.style.color='var(--text2)';ad.style.borderColor='transparent';ad.style.background='transparent';}}
+  const hint=document.getElementById('login-hint');
+  if(hint) hint.textContent = role==='admin' ? 'Admin credentials are system-provisioned.' : 'Use your registered username and password.';
+  const su=document.getElementById('mtab-signup');
+  if(su){ su.style.opacity=role==='admin'?'0.3':'1'; su.style.pointerEvents=role==='admin'?'none':'auto'; }
+  if(role==='admin' && authMode==='signup') setMode('login');
+}
+
+async function doLogin() {
+  const user  = document.getElementById('l-user').value.trim();
+  const pass  = document.getElementById('l-pass').value;
+  const errEl = document.getElementById('login-error');
+  if (!user || !pass) {
+    errEl.textContent = 'Please enter username and password.';
+    errEl.style.display = 'block';
+    return;
+  }
+  errEl.style.display = 'none';
+
+  const res = await API.login(user, pass, selectedRole);
+  if (!res.ok) {
+    errEl.textContent = res.data.error || 'Invalid credentials. Please try again.';
+    errEl.style.display = 'block';
+    setTimeout(() => errEl.style.display = 'none', 4000);
+    return;
+  }
+  currentUser = res.data.user;
+  if (window._iotSocket && !window._iotSocket.connected) window._iotSocket.connect();
+
+  if (currentUser.role === 'admin') {
+    initAdminPortal();
+    showPage('page-admin');
+  } else {
+    initPatientPortal();
+    showPage('page-patient');
+  }
+}
+
+
+let authMode = 'login';
+function setMode(mode) {
+  authMode = mode;
+  const lt=document.getElementById('mtab-login'), st=document.getElementById('mtab-signup');
+  const lf=document.getElementById('login-form'), sf=document.getElementById('signup-form'), rf=document.getElementById('reset-form');
+  const rt=document.getElementById('role-tabs-wrap');
+  if(lt) { lt.style.background=mode==='login'?'var(--card2)':'transparent'; lt.style.color=mode==='login'?'var(--bio)':'var(--text2)'; lt.style.border=mode==='login'?'1px solid rgba(0,255,157,.2)':'none'; }
+  if(st) { st.style.background=mode==='signup'?'var(--card2)':'transparent'; st.style.color=mode==='signup'?'var(--bio)':'var(--text2)'; st.style.border=mode==='signup'?'1px solid rgba(0,255,157,.2)':'none'; }
+  if(lf) lf.style.display=mode==='login'?'block':'none';
+  if(sf) sf.style.display=mode==='signup'?'block':'none';
+  if(rf) rf.style.display=mode==='reset'?'block':'none';
+  if(rt) rt.style.display=(mode==='signup'||mode==='reset')?'none':'';
+}
+
+async function doSignup() {
+  const fname  = document.getElementById('s-fname').value.trim();
+  const lname  = document.getElementById('s-lname').value.trim();
+  const uname  = document.getElementById('s-user').value.trim();
+  const pass   = document.getElementById('s-pass').value;
+  const pass2  = document.getElementById('s-pass2').value;
+  const dob    = document.getElementById('s-dob').value;
+  const gender = document.getElementById('s-gender').value;
+  const phone  = document.getElementById('s-phone').value.trim();
+  const errEl  = document.getElementById('signup-error');
+  const sucEl  = document.getElementById('signup-success');
+  errEl.style.display = 'none'; sucEl.style.display = 'none';
+
+  const showE = msg => { errEl.textContent = msg; errEl.style.display = 'block'; setTimeout(() => errEl.style.display = 'none', 4000); };
+  if (!fname || !lname)           { showE('Please enter your full name.'); return; }
+  if (!uname || uname.length < 3) { showE('Username must be at least 3 characters.'); return; }
+  if (!pass  || pass.length < 8)  { showE('Password must be at least 8 characters.'); return; }
+  if (pass !== pass2)             { showE('Passwords do not match.'); return; }
+
+  const res = await API.register({ firstName: fname, lastName: lname, username: uname,
+                                    password: pass, dob, gender: +gender, phone });
+  if (!res.ok) { showE(res.data.error || 'Registration failed. Please try again.'); return; }
+
+  sucEl.textContent = ` Account created. Your Patient ID is ${res.data.patientId}. You can now sign in.`;
+  sucEl.style.display = 'block';
+  setTimeout(() => { setMode('login'); const u = document.getElementById('l-user'); if (u) u.value = uname; }, 2000);
+}
+
+async function doReset() {
+  const uname   = document.getElementById('r-user').value.trim();
+  const oldpass = document.getElementById('r-oldpass').value;
+  const pass    = document.getElementById('r-pass').value;
+  const pass2   = document.getElementById('r-pass2').value;
+  const errEl   = document.getElementById('reset-error');
+  const sucEl   = document.getElementById('reset-success');
+  errEl.style.display = 'none'; sucEl.style.display = 'none';
+
+  const showE = msg => { errEl.textContent = msg; errEl.style.display = 'block'; setTimeout(() => errEl.style.display = 'none', 4000); };
+
+  if (!uname) { showE('Please enter your username.'); return; }
+  if (!oldpass) { showE('Please enter your current password.'); return; }
+  if (!pass || pass.length < 8) { showE('New password must be at least 8 characters.'); return; }
+  if (pass !== pass2) { showE('Passwords do not match.'); return; }
+
+  try {
+    const r = await fetch('/api/auth/reset_password', {
+      method: 'POST', body: JSON.stringify({ username: uname, oldPassword: oldpass, newPassword: pass }),
+      headers: { 'Content-Type': 'application/json' }
+    });
+    const res = await r.json();
+    if (!r.ok) { showE(res.error || 'Password reset failed.'); return; }
+
+    sucEl.textContent = ' ' + res.message;
+    sucEl.style.display = 'block';
+    setTimeout(() => { setMode('login'); document.getElementById('l-user').value = uname; document.getElementById('l-pass').value = ''; }, 2500);
+  } catch(e) {
+    showE('Network error. Try again.');
+  }
+}
+
+async function logout() {
+  try { await fetch('/api/auth/logout', { method: 'POST' }); } catch (error) { console.warn('Logout request failed:', error); }
+  if (window._iotSocket) window._iotSocket.disconnect();
+  currentUser = null;
+  document.getElementById('l-user').value = '';
+  document.getElementById('l-pass').value = '';
+  showPage('page-login');
+  toast('Logged out successfully.');
+}
+
+document.getElementById('l-pass').addEventListener('keyup', e => { if (e.key === 'Enter') doLogin(); });
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function showPatientPage(name) {
+  document.querySelectorAll('#patient-main .subpage').forEach(p => p.classList.remove('active'));
+  document.getElementById('pp-' + name).classList.add('active');
+  document.querySelectorAll('.sidebar .nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('pnav-' + name).classList.add('active');
+  document.getElementById('pt-topbar-title').textContent =
+    ({ dashboard:'Dashboard', entry:'Log Today\'s Data', results:'Risk Analysis',
+       history:'History', recommendations:'Recommendations', devices:'IoT Devices' })[name];
+}
+
+function showAdminPage(name) {
+  document.querySelectorAll('#admin-main .subpage').forEach(p => p.classList.remove('active'));
+  document.getElementById('ap-' + name).classList.add('active');
+  document.querySelectorAll('#page-admin .nav-item').forEach(n => n.classList.remove('active'));
+  const el = document.getElementById('anav-' + name);
+  if (el) { el.classList.add('active', 'admin-nav'); }
+  document.getElementById('adm-topbar-title').textContent =
+    ({ overview:'Overview', patients:'Patient Registry', viewer:'Patient Viewer',
+       analytics:'Analytics', alerts:'Risk Alerts' })[name];
+  if (name === 'overview') refreshAdminOverview();
+  if (name === 'patients') refreshPatientTable();
+  if (name === 'viewer')   populatePatientSelector();
+  if (name === 'analytics') refreshAnalytics();
+  if (name === 'alerts')    refreshAlerts();
+}
+
+
+
+
+
+
+
+
+
+
+
+function sigmoid(x) { return 1 / (1 + Math.exp(-x)); }
+
+function calcRisks(p) {
+  const hd = Math.min(sigmoid(
+    0.03*(p.age-50) + 0.008*(p.cholesterol-200) + 0.01*(p.blood_pressure-130)
+    + 0.8*p.smoking + 0.6*p.family_history + 0.5*p.chest_pain
+    + 0.004*(p.bmi-25) - 0.06*p.exercise_hours - 3.0
+  ), 0.99);
+
+  const dm = Math.min(sigmoid(
+    0.03*(p.age-40) + 0.008*(p.bmi-25) + 0.01*(p.blood_sugar-100)
+    + 0.5*p.smoking + 0.5*p.family_history - 0.05*p.exercise_hours
+    + 0.2*(p.hba1c-5.5) - 2.5
+  ), 0.99);
+
+  const st = Math.min(sigmoid(
+    0.04*(p.age-55) + 0.01*(p.blood_pressure-130) + 0.008*(p.cholesterol-200)
+    + 0.7*p.smoking + 0.005*(p.alcohol_units-7) - 0.05*p.exercise_hours - 3.0
+  ), 0.99);
+
+  const s6 = Math.min(0.4*hd + 0.35*dm + 0.25*st, 0.99);
+  return { hd, dm, st, s6 };
+}
+
+function healthScore(p) {
+  const W = { blood_pressure:0.15, cholesterol:0.12, blood_sugar:0.15, bmi:0.12,
+              heart_rate:0.08, smoking:0.10, exercise_hours:0.10,
+              stress_level:0.08, sleep_hours:0.05, alcohol_units:0.05 };
+  const IDEAL  = { blood_pressure:[90,120], cholesterol:[100,200], blood_sugar:[70,100],
+                   bmi:[18.5,24.9], heart_rate:[60,90], smoking:[0,0],
+                   exercise_hours:[3,10], stress_level:[1,4], sleep_hours:[7,9], alcohol_units:[0,7] };
+  const NORMAL = { blood_pressure:[70,180], cholesterol:[100,300], blood_sugar:[60,400],
+                   bmi:[10,60], heart_rate:[40,200], smoking:[0,1],
+                   exercise_hours:[0,20], stress_level:[1,10], sleep_hours:[3,12], alcohol_units:[0,30] };
+  let total=0, tw=0;
+  for (const [f, w] of Object.entries(W)) {
+    const v = p[f] ?? 0;
+    const [il,ih] = IDEAL[f], [nl,nh] = NORMAL[f];
+    let c;
+    if (il===ih) c = v===il ? 1 : 0;
+    else if (v>=il && v<=ih) c = 1;
+    else if (v<il) c = Math.max(0, 1-(il-v)/Math.max(il-nl,1e-9));
+    else c = Math.max(0, 1-(v-ih)/Math.max(nh-ih,1e-9));
+    total += w*c; tw += w;
+  }
+  return tw===0 ? 50 : Math.round(total/tw*1000)/10;
+}
+
+function riskLevel(p) {
+  if (p < 0.30) return 'LOW';
+  if (p < 0.60) return 'MODERATE';
+  if (p < 0.80) return 'HIGH';
+  return 'CRITICAL';
+}
+function riskColor(lv) {
+  return {LOW:'#00ff9d',MODERATE:'#ff9f43',HIGH:'#ff6b6b',CRITICAL:'#ff4757'}[lv]||'#768a9e';
+}
+function badgeClass(lv) {
+  return {LOW:'badge-low',MODERATE:'badge-moderate',HIGH:'badge-high',CRITICAL:'badge-critical'}[lv]||'';
+}
+
+function getRecommendations(p, r) {
+  const R = [];
+  if (p.smoking)              R.push("Consider a smoking-cessation plan with support from a qualified healthcare professional.");
+  if (p.bmi > 25)             R.push(`Review your BMI (${(+p.bmi).toFixed(1)}) with a healthcare professional and discuss realistic health goals.`);
+  if (p.blood_pressure > 130) R.push("Discuss your blood-pressure readings with a qualified healthcare professional.");
+  if (p.cholesterol > 200)    R.push("Discuss your cholesterol results and possible next steps with a qualified healthcare professional.");
+  if (p.blood_sugar > 100 || p.hba1c > 5.7) R.push("Discuss your blood-glucose and HbA1c results with a qualified healthcare professional.");
+  if (p.exercise_hours < 3)   R.push("Increase aerobic activity to ≥ 150 min/week (brisk walk, cycling).");
+  if (p.stress_level > 6)     R.push("Adopt stress-management practices: meditation, yoga, or therapy.");
+  if (p.sleep_hours < 6)      R.push("Aim for 7 to 9 hours of quality sleep per night.");
+  if (p.alcohol_units > 14)   R.push("If you drink, discuss alcohol use and appropriate limits with a healthcare professional.");
+  if (r.hd > 0.6)             R.push("The model's heart-disease estimate is elevated. Discuss it with a qualified clinician.");
+  if (r.dm > 0.6)             R.push("The model's diabetes estimate is elevated. Discuss appropriate testing with a qualified clinician.");
+  if (r.st > 0.6)             R.push("The model's stroke estimate is elevated. Discuss your risk factors with a qualified clinician.");
+  if (!R.length)              R.push("Maintain current healthy lifestyle and attend routine check-ups.");
+  return R;
+}
+
+function initPatientPortal() {
+  const u = currentUser;
+  document.getElementById('pt-avatar').textContent   = u.name[0].toUpperCase();
+  document.getElementById('pt-username').textContent = u.name;
+  document.getElementById('pt-name-greet').textContent = u.name.split(' ')[0];
+  showPatientPage('dashboard');
+  refreshPatientDashboard();
+}
+
+async function refreshPatientDashboard() {
+  const pid   = currentUser.patientId;
+  const rec   = await API.getLatest(pid);
+  const noData= document.getElementById('pt-no-data');
+  const content=document.getElementById('pt-dash-content');
+
+  if (!rec) {
+    noData.style.display = 'flex';
+    content.style.display= 'none';
+    return;
+  }
+  noData.style.display = 'none';
+  content.style.display= 'block';
+
+  const r  = calcRisks(rec);
+  const hs = healthScore(rec);
+  rec._risks = r; rec._hs = hs;
+
+  // Stat tiles
+  const tiles = document.getElementById('pt-stat-tiles');
+  tiles.innerHTML = `
+    <div class="stat-tile">
+      <div class="stat-label">Health Score</div>
+      <div class="stat-value bio">${hs.toFixed(1)}</div>
+      <div class="stat-sub">out of 100</div>
+    </div>
+    <div class="stat-tile ${riskColor_tile(r.hd)}">
+      <div class="stat-label">Heart Disease</div>
+      <div class="stat-value ${riskColorVar(r.hd)}">${(r.hd*100).toFixed(1)}%</div>
+      <div><span class="stat-badge ${badgeClass(riskLevel(r.hd))}">${riskLevel(r.hd)}</span></div>
+    </div>
+    <div class="stat-tile ${riskColor_tile(r.dm)}">
+      <div class="stat-label">Diabetes</div>
+      <div class="stat-value ${riskColorVar(r.dm)}">${(r.dm*100).toFixed(1)}%</div>
+      <div><span class="stat-badge ${badgeClass(riskLevel(r.dm))}">${riskLevel(r.dm)}</span></div>
+    </div>
+    <div class="stat-tile ${riskColor_tile(r.st)}">
+      <div class="stat-label">Stroke</div>
+      <div class="stat-value ${riskColorVar(r.st)}">${(r.st*100).toFixed(1)}%</div>
+      <div><span class="stat-badge ${badgeClass(riskLevel(r.st))}">${riskLevel(r.st)}</span></div>
+    </div>`;
+
+  // Gauge
+  drawGauge('pt-gauge', hs);
+  document.getElementById('pt-hs-num').textContent = hs.toFixed(1);
+
+  // Risk bars
+  const rb = document.getElementById('pt-risk-bars');
+  rb.innerHTML = riskBarsHTML({ hd: r.hd, dm: r.dm, st: r.st, s6: r.s6 });
+}
+
+function riskColor_tile(prob) {
+  const lv = riskLevel(prob);
+  return { LOW:'', MODERATE:'warn', HIGH:'danger', CRITICAL:'danger' }[lv] || '';
+}
+function riskColorVar(prob) {
+  const lv = riskLevel(prob);
+  return { LOW:'bio', MODERATE:'warn', HIGH:'danger', CRITICAL:'danger' }[lv] || '';
+}
+
+function riskBarsHTML(r) {
+  const items = [
+    ['Heart Disease', r.hd, riskLevel(r.hd)],
+    ['Diabetes',      r.dm, riskLevel(r.dm)],
+    ['Stroke',        r.st, riskLevel(r.st)],
+    ['Combined Risk Indicator', r.s6, riskLevel(r.s6)],
+  ];
+  return items.map(([lbl, prob, lv]) => `
+    <div class="risk-row">
+      <div class="rl">
+        <span class="rl-label">${lbl}</span>
+        <span class="rl-val" style="color:${riskColor(lv)}">${(prob*100).toFixed(1)}% <span class="stat-badge ${badgeClass(lv)}">${lv}</span></span>
+      </div>
+      <div class="rbar-bg"><div class="rbar-fill" style="width:${prob*100}%;background:${riskColor(lv)}"></div></div>
+    </div>`).join('');
+}
+
+async function saveEntry() {
+  const pid = currentUser.patientId;
+  const entry = {
+    patient_id:       pid,
+    name:             document.getElementById('e-name').value  || currentUser.name,
+    age:              document.getElementById('e-age').value ? +document.getElementById('e-age').value : null,
+    gender:           +document.getElementById('e-gender').value,
+    blood_pressure:   document.getElementById('e-bp').value ? +document.getElementById('e-bp').value : null,
+    heart_rate:       document.getElementById('e-hr').value ? +document.getElementById('e-hr').value : null,
+    blood_sugar:      document.getElementById('e-bs').value ? +document.getElementById('e-bs').value : null,
+    bmi:              document.getElementById('e-bmi').value ? +document.getElementById('e-bmi').value : null,
+    cholesterol:      document.getElementById('e-chol').value ? +document.getElementById('e-chol').value : null,
+    hba1c:            document.getElementById('e-hba1c').value ? +document.getElementById('e-hba1c').value : null,
+    creatinine:       document.getElementById('e-creat').value ? +document.getElementById('e-creat').value : null,
+    smoking:          +document.getElementById('e-smoke').value,
+    exercise_hours:   document.getElementById('e-exr').value ? +document.getElementById('e-exr').value : null,
+    alcohol_units:    document.getElementById('e-alc').value ? +document.getElementById('e-alc').value : null,
+    stress_level:     document.getElementById('e-stress').value ? +document.getElementById('e-stress').value : null,
+    sleep_hours:      document.getElementById('e-sleep').value ? +document.getElementById('e-sleep').value : null,
+    family_history:   +document.getElementById('e-fhx').value,
+    chest_pain:       +document.getElementById('e-cp').value,
+    shortness_breath: +document.getElementById('e-sob').value,
+    fatigue:          +document.getElementById('e-fat').value,
+    timestamp:        new Date().toISOString(),
+  };
+
+  if (!entry.age || !entry.blood_pressure) {
+    toast(' Please fill in Age and Blood Pressure at minimum.'); return;
+  }
+
+  const r  = calcRisks(entry);
+  const hs = healthScore(entry);
+  entry._risks = r;
+  entry._hs    = hs;
+  const result = await API.saveRecord(entry);
+
+  if (!result.ok) {
+    let msg = ' Failed to save health data.';
+    if (result.data && result.data.details && result.data.details.length) {
+      msg = ' Invalid Data Entered:\n- ' + result.data.details.join('\n- ');
+      alert(msg); // Use alert for multi-line visibility of errors
+    } else {
+      toast(msg);
+    }
+    return;
+  }
+
+  toast(' Health data saved and analysed.');
+  await refreshPatientDashboard();
+  await refreshResultsPage();
+  showPatientPage('results');
+}
+
+async function loadLastEntry() {
+  const rec = await API.getLatest(currentUser.patientId);
+  if (!rec) { toast('No previous entry found.'); return; }
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = val ?? ''; };
+  set('e-name', rec.name); set('e-age', rec.age); set('e-gender', rec.gender);
+  set('e-bp', rec.blood_pressure); set('e-hr', rec.heart_rate);
+  set('e-bs', rec.blood_sugar); set('e-bmi', rec.bmi);
+  set('e-chol', rec.cholesterol); set('e-hba1c', rec.hba1c); set('e-creat', rec.creatinine);
+  set('e-smoke', rec.smoking); set('e-exr', rec.exercise_hours);
+  set('e-alc', rec.alcohol_units); set('e-stress', rec.stress_level);
+  set('e-sleep', rec.sleep_hours); set('e-fhx', rec.family_history);
+  set('e-cp', rec.chest_pain); set('e-sob', rec.shortness_breath); set('e-fat', rec.fatigue);
+  toast(' Last entry loaded.');
+}
+
+async function refreshResultsPage() {
+  const rec = await API.getLatest(currentUser.patientId);
+  const none = document.getElementById('pt-results-none');
+  const content = document.getElementById('pt-results-content');
+  if (!rec) { none.style.display='flex'; content.style.display='none'; return; }
+  none.style.display = 'none'; content.style.display = 'block';
+
+  const r  = rec._risks || calcRisks(rec);
+  const hs = rec._hs    || healthScore(rec);
+
+  // Tiles
+  const tiles = document.getElementById('pt-risk-tiles');
+  tiles.innerHTML = `
+    <div class="stat-tile">
+      <div class="stat-label">Health Score</div>
+      <div class="stat-value bio">${hs.toFixed(1)}</div>
+      <div class="stat-sub">out of 100</div>
+    </div>
+    <div class="stat-tile ${riskColor_tile(r.hd)}">
+      <div class="stat-label">Heart Disease Risk</div>
+      <div class="stat-value ${riskColorVar(r.hd)}">${(r.hd*100).toFixed(1)}%</div>
+      <span class="stat-badge ${badgeClass(riskLevel(r.hd))}">${riskLevel(r.hd)}</span>
+    </div>
+    <div class="stat-tile ${riskColor_tile(r.dm)}">
+      <div class="stat-label">Diabetes Risk</div>
+      <div class="stat-value ${riskColorVar(r.dm)}">${(r.dm*100).toFixed(1)}%</div>
+      <span class="stat-badge ${badgeClass(riskLevel(r.dm))}">${riskLevel(r.dm)}</span>
+    </div>
+    <div class="stat-tile ${riskColor_tile(r.st)}">
+      <div class="stat-label">Stroke Risk</div>
+      <div class="stat-value ${riskColorVar(r.st)}">${(r.st*100).toFixed(1)}%</div>
+      <span class="stat-badge ${badgeClass(riskLevel(r.st))}">${riskLevel(r.st)}</span>
+    </div>`;
+
+  // Detail bars
+  document.getElementById('pt-risk-detail').innerHTML = riskBarsHTML(r);
+
+  // Radar
+  drawRadar('pt-radar', rec);
+}
+
+async function refreshHistoryPage() {
+  const pid  = currentUser.patientId;
+  const recs = await API.getRecords(pid);
+  const none = document.getElementById('pt-hist-none');
+  const cont = document.getElementById('pt-hist-content');
+  if (!recs.length) { none.style.display='flex'; cont.style.display='none'; return; }
+  none.style.display='none'; cont.style.display='block';
+
+  // Trend chart
+  drawTrendChart('pt-trend', recs);
+
+  // Table
+  const tbody = document.getElementById('pt-hist-tbody');
+  tbody.innerHTML = [...recs].reverse().map(rec => {
+    const r  = rec._risks || calcRisks(rec);
+    const hs = rec._hs    || healthScore(rec);
+    const d  = new Date(rec.timestamp).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+    return `<tr>
+      <td>${d}</td>
+      <td style="color:var(--bio);font-weight:700">${hs.toFixed(1)}</td>
+      <td>${rec.blood_pressure}</td>
+      <td>${rec.heart_rate}</td>
+      <td><span class="stat-badge ${badgeClass(riskLevel(r.hd))}">${(r.hd*100).toFixed(1)}%</span></td>
+      <td><span class="stat-badge ${badgeClass(riskLevel(r.dm))}">${(r.dm*100).toFixed(1)}%</span></td>
+      <td><span class="stat-badge ${badgeClass(riskLevel(r.st))}">${(r.st*100).toFixed(1)}%</span></td>
+    </tr>`;
+  }).join('');
+}
+
+async function refreshRecommendationsPage() {
+  const rec  = await API.getLatest(currentUser.patientId);
+  const none = document.getElementById('pt-rec-none');
+  const cont = document.getElementById('pt-rec-content');
+  if (!rec) { none.style.display='flex'; cont.style.display='none'; return; }
+  none.style.display='none'; cont.style.display='block';
+
+  const r    = rec._risks || calcRisks(rec);
+  const recs = getRecommendations(rec, r);
+  document.getElementById('pt-rec-list').innerHTML = recs.map(r => `<li>${r}</li>`).join('');
+
+  // Best scenario
+  const SCENARIOS = [
+    { name:"Quit Smoking",  ch:{ smoking:0 } },
+    { name:"More Exercise", ch:{ exercise_hours:+5 } },
+    { name:"Reduce Stress", ch:{ stress_level:-3 } },
+    { name:"Healthy Diet",  ch:{ cholesterol:-30, blood_sugar:-20, bmi:-2 } },
+    { name:"BP Control",    ch:{ blood_pressure:-20 } },
+    { name:"Optimal Lifestyle", ch:{ smoking:0, exercise_hours:+5, stress_level:-3, cholesterol:-30, blood_sugar:-20, bmi:-2, blood_pressure:-20 } },
+  ];
+
+  let best = null, bestDelta = -Infinity;
+  SCENARIOS.forEach(sc => {
+    const mp = Object.assign({}, rec);
+    const binary = new Set(['smoking','family_history','chest_pain','shortness_breath','fatigue','gender']);
+    for (const [k,v] of Object.entries(sc.ch)) {
+      if (k in mp) mp[k] = binary.has(k) ? Math.max(0,Math.min(1,v)) : mp[k]+v;
+    }
+    const mhs = healthScore(mp);
+    const dhs = mhs - (rec._hs || healthScore(rec));
+    if (dhs > bestDelta) { bestDelta = dhs; best = { ...sc, newHs: mhs, delta: dhs }; }
+  });
+
+  const bsEl = document.getElementById('pt-best-scenario');
+  if (best) {
+    bsEl.innerHTML = `
+      <div class="info-box success" style="margin-bottom:14px">
+         <span>Best single intervention: <strong>${best.name}</strong></span>
+      </div>
+      <div style="display:flex;gap:20px;align-items:center;margin-bottom:14px">
+        <div>
+          <div class="stat-label">Current Score</div>
+          <div class="stat-value" style="font-size:1.4rem;color:var(--text2)">${(rec._hs||healthScore(rec)).toFixed(1)}</div>
+        </div>
+        <div style="color:var(--bio);font-size:1.5rem"></div>
+        <div>
+          <div class="stat-label">After Change</div>
+          <div class="stat-value" style="font-size:1.4rem;color:var(--bio)">${best.newHs.toFixed(1)}</div>
+        </div>
+        <div style="background:rgba(0,255,157,0.1);border:1px solid rgba(0,255,157,0.3);border-radius:8px;padding:8px 14px;color:var(--bio);font-family:var(--mono);font-weight:700">
+          +${best.delta.toFixed(1)} pts
+        </div>
+      </div>`;
+  }
+}
+
+// Intercept nav clicks for lazy refresh
+const ptNavMap = {
+  dashboard:       refreshPatientDashboard,
+  results:         refreshResultsPage,
+  history:         refreshHistoryPage,
+  recommendations: refreshRecommendationsPage,
+  whatif:          refreshWhatIfPage,
+};
+
+let wiBaseRecord = null;
+let wiDebounce = null;
+
+async function refreshWhatIfPage() {
+  const rec = await API.getLatest(currentUser.patientId);
+  const none = document.getElementById('pt-wi-none'), cont = document.getElementById('pt-wi-content');
+  if (!rec) { none.style.display='flex'; cont.style.display='none'; return; }
+  none.style.display='none'; cont.style.display='block';
+  wiBaseRecord = {...rec};
+  resetWhatIf();
+}
+
+function resetWhatIf() {
+  if (!wiBaseRecord) return;
+  const set = (id, val) => { const el=document.getElementById(id); if(el) el.value = val; };
+  set('wi-bmi',  wiBaseRecord.bmi || 22);
+  set('wi-bp',   wiBaseRecord.blood_pressure || 120);
+  set('wi-hr',   wiBaseRecord.heart_rate || 72);
+  set('wi-bs',   wiBaseRecord.blood_sugar || 90);
+  set('wi-chol', wiBaseRecord.cholesterol || 180);
+  set('wi-exr',  wiBaseRecord.exercise_hours || 3);
+  updateWhatIf();
+}
+
+async function updateWhatIf() {
+  if (!wiBaseRecord) return;
+
+  const get = (id) => {
+      const v = document.getElementById('wi-'+id).value;
+      const valEl = document.getElementById('wi-'+id+'-val');
+      if (valEl) valEl.textContent = v;
+      return +v;
+  };
+
+  const simRecord = {
+      ...wiBaseRecord,
+      bmi: get('bmi'),
+      blood_pressure: get('bp'),
+      heart_rate: get('hr'),
+      blood_sugar: get('bs'),
+      cholesterol: get('chol'),
+      exercise_hours: get('exr')
+  };
+
+  clearTimeout(wiDebounce);
+  wiDebounce = setTimeout(async () => {
+      const res = await API.predictHealth(simRecord);
+      if (res.ok && res.data.report) {
+          const rep = res.data.report;
+          const hsEl = document.getElementById('wi-hs');
+          if (hsEl) hsEl.textContent = rep.health_score.toFixed(1);
+
+          const riskEl = document.getElementById('wi-risk-detail');
+          const riskBarsHTML = (r) => `
+            <div class="risk-bar">
+              <span>Heart Disease</span>
+              <div class="bar-tk"><div class="fill" style="width:${r.hd*100}%; background:${riskColor(riskLevel(r.hd))}"></div></div>
+              <div class="val">${(r.hd*100).toFixed(1)}%</div>
+            </div>
+            <div class="risk-bar">
+              <span>Diabetes</span>
+              <div class="bar-tk"><div class="fill" style="width:${r.dm*100}%; background:${riskColor(riskLevel(r.dm))}"></div></div>
+              <div class="val">${(r.dm*100).toFixed(1)}%</div>
+            </div>
+            <div class="risk-bar">
+              <span>Stroke</span>
+              <div class="bar-tk"><div class="fill" style="width:${r.st*100}%; background:${riskColor(riskLevel(r.st))}"></div></div>
+              <div class="val">${(r.st*100).toFixed(1)}%</div>
+            </div>
+            <div class="risk-bar">
+              <span style="color:var(--text);font-weight:600">Combined Risk Indicator</span>
+              <div class="bar-tk"><div class="fill" style="width:${r.s6*100}%; background:${riskColor(riskLevel(r.s6))}"></div></div>
+              <div class="val" style="color:var(--text);font-weight:600">${(r.s6*100).toFixed(1)}%</div>
+            </div>
+          `;
+          if (riskEl) riskEl.innerHTML = riskBarsHTML({
+              hd: rep.heart_disease_prob / 100,
+              dm: rep.diabetes_prob / 100,
+              st: rep.stroke_prob / 100,
+              s6: rep.six_month_risk / 100
+          });
+      }
+  }, 100);
+}
+
+/* Patient page dispatcher with data refresh and IoT updates. */
+const _baseSPP = showPatientPage;
+window.showPatientPage = async function(name) {
+  _baseSPP(name);
+  if (ptNavMap[name]) await ptNavMap[name]();
+  if (name === 'devices') { renderDeviceGrid(); updateSyncAllButton(); }
+  if (name === 'dashboard') { renderIotDashWidget(); }
+  if (name === 'entry') {
+    const anyConn = Object.values(iotState.connected).some(Boolean);
+    if (anyConn) {
+      const banner = document.getElementById('entry-iot-banner');
+      if (banner) {
+        const names = IOT_DEVICES.filter(d => iotState.connected[d.id]).map(d => d.name).join(', ');
+        document.getElementById('entry-iot-banner-text').textContent =
+          'Connected devices: ' + names + '. Sync readings or edit fields manually.';
+        banner.classList.add('visible');
+      }
+    }
+  }
+};
+
+/* Patch initPatientPortal to boot IoT grid */
+const _origInitPatient = initPatientPortal;
+window.initPatientPortal = function() {
+  _origInitPatient();
+  renderDeviceGrid();
+  updateNavBadge();
+};
+
+function initAdminPortal() {
+  document.getElementById('adm-avatar').textContent   = 'A';
+  document.getElementById('adm-username').textContent = currentUser?.username || 'Administrator';
+  if (window._iotSocket) window._iotSocket.emit('join_admin');
+  showAdminPage('overview');
+}
+
+
+async function refreshAdminOverview() {
+  const patients = await API.getPatients();
+  const withData = patients.filter(p => p.latest);
+  const totalRecs= patients.reduce((s,p) => s+p.records.length, 0);
+  const avgHs    = withData.length
+    ? withData.reduce((s,p) => s + (p.latest._hs || healthScore(p.latest)), 0) / withData.length
+    : 0;
+  const highRisk = withData.filter(p => {
+    const r = p.latest._risks || calcRisks(p.latest);
+    return r.hd > 0.6 || r.dm > 0.6 || r.st > 0.6;
+  }).length;
+
+  document.getElementById('adm-overview-tiles').innerHTML = `
+    <div class="stat-tile info">
+      <div class="stat-label">Total Patients</div>
+      <div class="stat-value pulse">${patients.length}</div>
+      <div class="stat-sub">registered</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-label">Active (with data)</div>
+      <div class="stat-value bio">${withData.length}</div>
+      <div class="stat-sub">have logged entries</div>
+    </div>
+    <div class="stat-tile">
+      <div class="stat-label">Total Log Entries</div>
+      <div class="stat-value">${totalRecs}</div>
+      <div class="stat-sub">across all patients</div>
+    </div>
+    <div class="stat-tile ${highRisk > 0 ? 'danger' : ''}">
+      <div class="stat-label">High Risk Alerts</div>
+      <div class="stat-value ${highRisk>0?'danger':''}">${highRisk}</div>
+      <div class="stat-sub">need attention</div>
+    </div>`;
+
+  // Activity
+  const actEl = document.getElementById('adm-activity');
+  const allEntries = patients.flatMap(p =>
+    p.records.map(r => ({ ...r, _ptName: p.name, _ptId: p.patientId }))
+  ).sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp)).slice(0, 8);
+
+  if (!allEntries.length) {
+    actEl.innerHTML = '<div class="empty-state"><div class="ei"></div><p>No patient activity yet.</p></div>';
+    return;
+  }
+  actEl.innerHTML = allEntries.map(e => {
+    const r  = e._risks || calcRisks(e);
+    const hs = e._hs    || healthScore(e);
+    const d  = new Date(e.timestamp).toLocaleString('en-IN', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+    return `<div class="tl-item">
+      <div class="tl-date">${d}</div>
+      <span class="tl-score">${hs.toFixed(1)}</span>
+      <strong style="font-size:0.8rem">${e._ptName}</strong>
+      <div class="tl-risks">
+        HD: ${(r.hd*100).toFixed(1)}%  ·  DM: ${(r.dm*100).toFixed(1)}%  ·  ST: ${(r.st*100).toFixed(1)}%
+      </div>
+    </div>`;
+  }).join('');
+
+  // Distribution chart
+  drawDistributionChart('adm-dist-canvas', withData);
+}
+
+async function refreshPatientTable() {
+  const patients = await API.getPatients();
+  const tbody    = document.getElementById('adm-patient-tbody');
+  if (!patients.length) { tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--text3)">No patients registered.</td></tr>'; return; }
+
+  tbody.innerHTML = patients.map(p => {
+    if (!p.latest) return `<tr>
+      <td>${p.patientId}</td><td>${p.name}</td><td>N/A</td>
+      <td>0</td><td>N/A</td><td>N/A</td><td>N/A</td><td>N/A</td><td>N/A</td></tr>`;
+    const r  = p.latest._risks || calcRisks(p.latest);
+    const hs = p.latest._hs    || healthScore(p.latest);
+    const d  = new Date(p.latest.timestamp).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+    return `<tr>
+      <td style="font-family:var(--mono);color:var(--pulse)">${p.patientId}</td>
+      <td><strong>${p.name}</strong></td>
+      <td>${p.latest.age || 'N/A'}</td>
+      <td style="font-family:var(--mono)">${p.records.length}</td>
+      <td style="color:var(--bio);font-family:var(--mono);font-weight:700">${hs.toFixed(1)}</td>
+      <td><span class="stat-badge ${badgeClass(riskLevel(r.hd))}">${(r.hd*100).toFixed(1)}%</span></td>
+      <td><span class="stat-badge ${badgeClass(riskLevel(r.dm))}">${(r.dm*100).toFixed(1)}%</span></td>
+      <td><span class="stat-badge ${badgeClass(riskLevel(r.st))}">${(r.st*100).toFixed(1)}%</span></td>
+      <td style="font-family:var(--mono);font-size:0.7rem;color:var(--text3)">${d}</td>
+    </tr>`;
+  }).join('');
+}
+
+async function populatePatientSelector() {
+  const patients = await API.getPatients();
+  const sel = document.getElementById('adm-pt-select');
+  sel.innerHTML = '<option value="">Choose patient</option>' +
+    patients.map(p => `<option value="${p.patientId}">${p.patientId}, ${p.name}</option>`).join('');
+  document.getElementById('adm-pt-count').textContent = `${patients.length} patients registered`;
+}
+
+async function loadAdminPatient() {
+  const pid  = document.getElementById('adm-pt-select').value;
+  const none = document.getElementById('adm-viewer-none');
+  const cont = document.getElementById('adm-viewer-content');
+  if (!pid) { none.style.display='block'; cont.style.display='none'; return; }
+
+  const recs   = await API.getRecords(pid);
+  const latest = recs.length ? recs[recs.length-1] : null;
+
+  if (!latest) {
+    none.innerHTML = '<div class="empty-state"><div class="ei"></div><p>This patient has not logged any data yet.</p></div>';
+    none.style.display='block'; cont.style.display='none'; return;
+  }
+  none.style.display='none'; cont.style.display='block';
+
+  const r  = latest._risks || calcRisks(latest);
+  const hs = latest._hs    || healthScore(latest);
+
+  // Tiles
+  document.getElementById('adm-view-tiles').innerHTML = `
+    <div class="stat-tile info">
+      <div class="stat-label">Health Score</div>
+      <div class="stat-value pulse">${hs.toFixed(1)}</div>
+      <div class="stat-sub">out of 100</div>
+    </div>
+    <div class="stat-tile ${riskColor_tile(r.hd)}">
+      <div class="stat-label">Heart Disease</div>
+      <div class="stat-value ${riskColorVar(r.hd)}">${(r.hd*100).toFixed(1)}%</div>
+      <span class="stat-badge ${badgeClass(riskLevel(r.hd))}">${riskLevel(r.hd)}</span>
+    </div>
+    <div class="stat-tile ${riskColor_tile(r.dm)}">
+      <div class="stat-label">Diabetes</div>
+      <div class="stat-value ${riskColorVar(r.dm)}">${(r.dm*100).toFixed(1)}%</div>
+      <span class="stat-badge ${badgeClass(riskLevel(r.dm))}">${riskLevel(r.dm)}</span>
+    </div>
+    <div class="stat-tile ${riskColor_tile(r.st)}">
+      <div class="stat-label">Stroke</div>
+      <div class="stat-value ${riskColorVar(r.st)}">${(r.st*100).toFixed(1)}%</div>
+      <span class="stat-badge ${badgeClass(riskLevel(r.st))}">${riskLevel(r.st)}</span>
+    </div>`;
+
+  // Vitals grid (read-only)
+  const vitals = [
+    ['Age', latest.age + ' yrs'], ['Gender', latest.gender==1?'Male':'Female'],
+    ['Blood Pressure', latest.blood_pressure + ' mmHg'], ['Heart Rate', latest.heart_rate + ' bpm'],
+    ['Blood Sugar', latest.blood_sugar + ' mg/dL'], ['BMI', (+latest.bmi).toFixed(1)],
+    ['Cholesterol', latest.cholesterol + ' mg/dL'], ['HbA1c', latest.hba1c + '%'],
+    ['Smoking', latest.smoking?'Yes':'No'], ['Exercise', latest.exercise_hours + ' hrs/wk'],
+    ['Stress Level', latest.stress_level + '/10'], ['Sleep', latest.sleep_hours + ' hrs'],
+  ];
+  document.getElementById('adm-vitals-grid').innerHTML =
+    `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">` +
+    vitals.map(([lbl,val]) => `
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 12px">
+        <div style="font-family:var(--mono);font-size:0.6rem;color:var(--text3);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:3px">${lbl}</div>
+        <div style="font-family:var(--mono);font-size:0.82rem;font-weight:700;color:var(--text)">${val}</div>
+      </div>`).join('') + `</div>`;
+
+  // Risk detail
+  document.getElementById('adm-risk-detail').innerHTML = riskBarsHTML(r);
+
+  // History table
+  const tbody = document.getElementById('adm-view-tbody');
+  tbody.innerHTML = [...recs].reverse().map(rec => {
+    const rr = rec._risks || calcRisks(rec);
+    const hh = rec._hs    || healthScore(rec);
+    const dd = new Date(rec.timestamp).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+    return `<tr>
+      <td>${dd}</td>
+      <td>${rec.blood_pressure}</td><td>${rec.heart_rate}</td>
+      <td>${rec.blood_sugar}</td><td>${(+rec.bmi).toFixed(1)}</td>
+      <td style="color:var(--pulse);font-weight:700">${hh.toFixed(1)}</td>
+      <td><span class="stat-badge ${badgeClass(riskLevel(rr.hd))}">${(rr.hd*100).toFixed(1)}%</span></td>
+      <td><span class="stat-badge ${badgeClass(riskLevel(rr.st))}">${(rr.st*100).toFixed(1)}%</span></td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--text3)">No entries.</td></tr>';
+}
+
+function refreshAnalytics() {
+  const patients  = (()=>{
+  return Object.entries(DB.getPatients()).map(([username,acc])=>{
+    const recs=DB.getRecords(acc.patientId);
+    return {...acc, username, records:recs, latest:recs.length?recs[recs.length-1]:null};
+  });
+})().filter(p => p.latest);
+  const n         = patients.length;
+  if (!n) {
+    document.getElementById('adm-analytics-tiles').innerHTML =
+      '<div class="empty-state" style="grid-column:1/-1"><div class="ei"></div><p>No data available yet.</p></div>';
+    return;
+  }
+
+  const getR = p => p.latest._risks || calcRisks(p.latest);
+  const getH = p => p.latest._hs    || healthScore(p.latest);
+
+  const avgHs = patients.reduce((s,p) => s+getH(p), 0) / n;
+  const avgHd = patients.reduce((s,p) => s+getR(p).hd, 0) / n;
+  const avgDm = patients.reduce((s,p) => s+getR(p).dm, 0) / n;
+  const avgSt = patients.reduce((s,p) => s+getR(p).st, 0) / n;
+  const avgBmi= patients.reduce((s,p) => s+(+p.latest.bmi||0), 0) / n;
+  const smokers = patients.filter(p => p.latest.smoking).length;
+
+  document.getElementById('adm-analytics-tiles').innerHTML = `
+    <div class="stat-tile info"><div class="stat-label">Avg Health Score</div>
+      <div class="stat-value pulse">${avgHs.toFixed(1)}</div><div class="stat-sub">population mean</div></div>
+    <div class="stat-tile ${avgBmi>25?'warn':''}"><div class="stat-label">Avg BMI</div>
+      <div class="stat-value ${avgBmi>25?'warn':''}">${avgBmi.toFixed(1)}</div><div class="stat-sub">${avgBmi>25?'Above ideal':'Healthy range'}</div></div>
+    <div class="stat-tile ${smokers>0?'danger':''}"><div class="stat-label">Smokers</div>
+      <div class="stat-value ${smokers>0?'danger':''}">${smokers}</div><div class="stat-sub">of ${n} active patients</div></div>`;
+
+  // Avg risk bars
+  document.getElementById('adm-avg-risks').innerHTML = riskBarsHTML({ hd: avgHd, dm: avgDm, st: avgSt, s6: 0.4*avgHd+0.35*avgDm+0.25*avgSt });
+
+  // BMI bar chart
+  drawBmiChart('adm-bmi-canvas', patients);
+}
+
+function refreshAlerts() {
+  const patients = (()=>{
+  return Object.entries(DB.getPatients()).map(([username,acc])=>{
+    const recs=DB.getRecords(acc.patientId);
+    return {...acc, username, records:recs, latest:recs.length?recs[recs.length-1]:null};
+  });
+})().filter(p => p.latest);
+  const alerts   = patients.filter(p => {
+    const r = p.latest._risks || calcRisks(p.latest);
+    return r.hd >= 0.6 || r.dm >= 0.6 || r.st >= 0.6;
+  });
+
+  const el = document.getElementById('adm-alerts-list');
+  if (!alerts.length) {
+    el.innerHTML = '<div class="info-box success"><span>No profiles currently exceed the configured model threshold. This does not mean there is no health risk.</span></div>';
+    return;
+  }
+  el.innerHTML = alerts.map(p => {
+    const r  = p.latest._risks || calcRisks(p.latest);
+    const hs = p.latest._hs    || healthScore(p.latest);
+    const flags = [];
+    if (r.hd >= 0.8) flags.push(`<span class="stat-badge badge-critical">CRITICAL Heart Disease ${(r.hd*100).toFixed(0)}%</span>`);
+    else if (r.hd >= 0.6) flags.push(`<span class="stat-badge badge-high">HIGH Heart Disease ${(r.hd*100).toFixed(0)}%</span>`);
+    if (r.dm >= 0.8) flags.push(`<span class="stat-badge badge-critical">CRITICAL Diabetes ${(r.dm*100).toFixed(0)}%</span>`);
+    else if (r.dm >= 0.6) flags.push(`<span class="stat-badge badge-high">HIGH Diabetes ${(r.dm*100).toFixed(0)}%</span>`);
+    if (r.st >= 0.8) flags.push(`<span class="stat-badge badge-critical">CRITICAL Stroke ${(r.st*100).toFixed(0)}%</span>`);
+    else if (r.st >= 0.6) flags.push(`<span class="stat-badge badge-high">HIGH Stroke ${(r.st*100).toFixed(0)}%</span>`);
+    return `
+      <div class="card gap-20" style="border-color:rgba(255,71,87,0.3);margin-bottom:14px">
+        <div style="display:flex;align-items:flex-start;gap:16px">
+          <div style="width:44px;height:44px;border-radius:50%;background:rgba(255,71,87,0.1);border:1px solid var(--danger);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:1.2rem"></div>
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+              <strong style="font-size:0.9rem">${p.name}</strong>
+              <span style="font-family:var(--mono);font-size:0.65rem;color:var(--pulse)">${p.patientId}</span>
+              <span style="font-family:var(--mono);font-size:0.7rem;color:var(--bio);margin-left:auto">Score: ${hs.toFixed(1)}</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px">${flags.join('')}</div>
+            <div style="font-size:0.72rem;color:var(--text3);margin-top:8px;font-family:var(--mono)">
+              Last updated: ${new Date(p.latest.timestamp).toLocaleString('en-IN')}
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function drawGauge(canvasId, value) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const cx = W/2, cy = H-10, R = Math.min(W,H*2)/2 - 16;
+  ctx.clearRect(0,0,W,H);
+
+  // Background arc
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, Math.PI, 0);
+  ctx.strokeStyle = '#1e2d3d';
+  ctx.lineWidth = 14;
+  ctx.stroke();
+
+  // Value arc
+  const frac = Math.min(Math.max(value/100, 0), 1);
+  const color = value >= 70 ? '#00ff9d' : value >= 45 ? '#ff9f43' : '#ff4757';
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, Math.PI, Math.PI + Math.PI*frac);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 14;
+  ctx.lineCap = 'round';
+  ctx.stroke();
+
+  // Glow
+  ctx.shadowColor = color;
+  ctx.shadowBlur  = 12;
+  ctx.beginPath();
+  ctx.arc(cx, cy, R, Math.PI, Math.PI + Math.PI*frac);
+  ctx.strokeStyle = color;
+  ctx.lineWidth   = 4;
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+}
+
+function drawRadar(canvasId, p) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const cx = W/2, cy = H/2+10;
+  const R  = Math.min(W,H)/2 - 38;
+  ctx.clearRect(0,0,W,H);
+
+  const labels = ['BP','Chol','Sugar','BMI','HR','Exercise','Sleep'];
+  const raw    = [p.blood_pressure, p.cholesterol, p.blood_sugar, p.bmi, p.heart_rate, p.exercise_hours, p.sleep_hours];
+  const ideal  = [[90,120],[100,200],[70,100],[18.5,24.9],[60,90],[3,10],[7,9]];
+  const norms  = [[70,180],[100,300],[60,400],[10,60],[40,200],[0,20],[3,12]];
+
+  const values = raw.map((v,i) => {
+    const [il,ih] = ideal[i], [nl,nh] = norms[i];
+    if (v>=il && v<=ih) return 1;
+    if (v<il) return Math.max(0, 1-(il-v)/Math.max(il-nl,1));
+    return Math.max(0, 1-(v-ih)/Math.max(nh-ih,1));
+  });
+  const N = labels.length;
+  const angle = i => i/N*Math.PI*2 - Math.PI/2;
+
+  for (let ring=1; ring<=4; ring++) {
+    ctx.beginPath();
+    for (let i=0; i<N; i++) {
+      const a=angle(i), r2=R*ring/4;
+      i===0 ? ctx.moveTo(cx+r2*Math.cos(a), cy+r2*Math.sin(a))
+            : ctx.lineTo(cx+r2*Math.cos(a), cy+r2*Math.sin(a));
+    }
+    ctx.closePath();
+    ctx.strokeStyle = '#1e2d3d'; ctx.lineWidth=1; ctx.stroke();
+  }
+  for (let i=0; i<N; i++) {
+    const a=angle(i);
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+R*Math.cos(a), cy+R*Math.sin(a));
+    ctx.strokeStyle='#1e2d3d'; ctx.stroke();
+  }
+
+  const pts = values.map((v,i) => ({ x: cx+(R*v)*Math.cos(angle(i)), y: cy+(R*v)*Math.sin(angle(i)) }));
+  ctx.beginPath();
+  pts.forEach((p,i) => i===0 ? ctx.moveTo(p.x,p.y) : ctx.lineTo(p.x,p.y));
+  ctx.closePath();
+  ctx.fillStyle='rgba(0,255,157,0.12)'; ctx.fill();
+  ctx.strokeStyle='#00ff9d'; ctx.lineWidth=2; ctx.stroke();
+  ctx.shadowColor='#00ff9d'; ctx.shadowBlur=8; ctx.stroke(); ctx.shadowBlur=0;
+
+  ctx.fillStyle='#cdd9e5'; ctx.font='11px DM Sans'; ctx.textAlign='center';
+  labels.forEach((lbl,i) => {
+    const a=angle(i), lx=cx+(R+26)*Math.cos(a), ly=cy+(R+26)*Math.sin(a);
+    ctx.fillText(lbl, lx, ly+4);
+  });
+}
+
+function drawTrendChart(canvasId, recs) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas || !recs.length) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  const scores = recs.map(r => r._hs || healthScore(r));
+  const pad = 36;
+  const dW  = scores.length < 2 ? W-pad*2 : (W-pad*2)/(scores.length-1);
+  const minS = Math.max(0, Math.min(...scores)-8);
+  const maxS = Math.min(100, Math.max(...scores)+8);
+  const sy   = v => pad + (1-(v-minS)/(maxS-minS)) * (H-pad*2);
+
+  // Grid
+  [25,50,75,100].forEach(v => {
+    const y=sy(v); if (y<pad||y>H-pad) return;
+    ctx.beginPath(); ctx.moveTo(pad,y); ctx.lineTo(W-pad,y);
+    ctx.strokeStyle='#1e2d3d'; ctx.lineWidth=1; ctx.stroke();
+    ctx.fillStyle='#4a5f70'; ctx.font='10px Space Mono'; ctx.textAlign='right';
+    ctx.fillText(v, pad-4, y+4);
+  });
+
+  // Area
+  ctx.beginPath();
+  scores.forEach((v,i) => {
+    const x=pad+i*dW, y=sy(v);
+    i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+  });
+  ctx.lineTo(pad+(scores.length-1)*dW, H-pad);
+  ctx.lineTo(pad, H-pad); ctx.closePath();
+  ctx.fillStyle='rgba(0,255,157,0.07)'; ctx.fill();
+
+  // Line
+  ctx.beginPath();
+  scores.forEach((v,i) => { const x=pad+i*dW, y=sy(v); i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+  ctx.strokeStyle='#00ff9d'; ctx.lineWidth=2.5; ctx.stroke();
+  ctx.shadowColor='#00ff9d'; ctx.shadowBlur=8; ctx.stroke(); ctx.shadowBlur=0;
+
+  // Dots
+  scores.forEach((v,i) => {
+    const x=pad+i*dW, y=sy(v);
+    ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2);
+    ctx.fillStyle='#00ff9d'; ctx.fill();
+
+    // Date label
+    const d = new Date(recs[i].timestamp).toLocaleDateString('en-IN', { day:'2-digit', month:'short' });
+    ctx.fillStyle='#4a5f70'; ctx.font='9px Space Mono'; ctx.textAlign='center';
+    ctx.fillText(d, x, H-4);
+  });
+}
+
+function drawDistributionChart(canvasId, patients) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  const cats = ['LOW','MODERATE','HIGH','CRITICAL'];
+  const colors = ['#00ff9d','#ff9f43','#ff6b6b','#ff4757'];
+  const counts = [0,0,0,0];
+  patients.forEach(p => {
+    const r = p.latest._risks || calcRisks(p.latest);
+    const maxR = Math.max(r.hd, r.dm, r.st);
+    const lv = riskLevel(maxR);
+    const i = cats.indexOf(lv);
+    if (i >= 0) counts[i]++;
+  });
+
+  const total = counts.reduce((a,b) => a+b, 0) || 1;
+  const barW  = (W-60) / cats.length;
+  const maxC  = Math.max(...counts) || 1;
+
+  cats.forEach((cat, i) => {
+    const bh = (counts[i]/maxC) * (H-60);
+    const bx = 30 + i*barW + barW*0.15;
+    const by = H-30-bh;
+    const bw = barW*0.7;
+
+    ctx.fillStyle = colors[i] + '33';
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.fillStyle = colors[i];
+    ctx.fillRect(bx, by, bw, 3);
+
+    ctx.fillStyle = colors[i];
+    ctx.font = 'bold 14px Space Mono';
+    ctx.textAlign = 'center';
+    ctx.fillText(counts[i], bx+bw/2, by-8);
+
+    ctx.fillStyle = '#4a5f70';
+    ctx.font = '9px Space Mono';
+    ctx.fillText(cat, bx+bw/2, H-12);
+  });
+}
+
+function drawBmiChart(canvasId, patients) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  const bmis = patients.map(p => +p.latest.bmi || 22).filter(v => v > 0);
+  if (!bmis.length) return;
+
+  const bins = ['<18.5','18.5-25','25-30','30-35','>35'];
+  const counts = [0,0,0,0,0];
+  bmis.forEach(b => {
+    if (b<18.5) counts[0]++;
+    else if (b<25) counts[1]++;
+    else if (b<30) counts[2]++;
+    else if (b<35) counts[3]++;
+    else counts[4]++;
+  });
+  const colors = ['#00d4ff','#00ff9d','#ff9f43','#ff6b6b','#ff4757'];
+  const maxC = Math.max(...counts)||1;
+  const barW = (W-50)/bins.length;
+
+  counts.forEach((c,i) => {
+    const bh=(c/maxC)*(H-50);
+    const bx=25+i*barW+barW*0.1;
+    const by=H-30-bh, bw=barW*0.8;
+    ctx.fillStyle=colors[i]+'33'; ctx.fillRect(bx,by,bw,bh);
+    ctx.fillStyle=colors[i]; ctx.fillRect(bx,by,bw,3);
+    ctx.fillStyle=colors[i]; ctx.font='bold 12px Space Mono'; ctx.textAlign='center';
+    ctx.fillText(c, bx+bw/2, by-8);
+    ctx.fillStyle='#4a5f70'; ctx.font='8px Space Mono';
+    ctx.fillText(bins[i], bx+bw/2, H-12);
+  });
+}
+
+function toast(msg, dur=2800) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), dur);
+}
+
+// No demonstration data is loaded. Patients register through the sign-up form.
+
+(function initSocketIO() {
+  if (typeof io === 'undefined') {
+    console.warn('[IoT] Socket.IO client did not load. The real-time feed is unavailable.');
+    return;
+  }
+  const socket = io('/', { transports: ['websocket', 'polling'] });
+  window._iotSocket = socket;
+
+  socket.on('connect', () => {
+    console.log('[IoT] Socket connected:', socket.id);
+    if (currentUser && currentUser.patientId) {
+      Object.keys(iotState.connected || {}).forEach(devId => {
+        if (iotState.connected[devId])
+          socket.emit('device_connect', { patientId: currentUser.patientId, deviceId: devId });
+      });
+    }
+  });
+
+  socket.on('disconnect', () => console.warn('[IoT] Socket disconnected.'));
+
+  socket.on('sensor_data', (payload) => {
+    const { deviceId, patientId, readings, timestamp, is_valid, errors } = payload;
+    if (!currentUser || currentUser.patientId !== patientId) return;
+    if (!iotState.connected[deviceId]) return;
+    if (iotState.btDevices[deviceId]) return; // Keep live browser BLE readings separate from server simulation.
+    if (!is_valid) {
+      console.warn('[IoT] Bad reading skipped:', errors);
+      toast('Sensor reading was outside the accepted range and was ignored.', 3500);
+      return;
+    }
+    if (!iotState.liveData[deviceId]) iotState.liveData[deviceId] = {};
+    Object.assign(iotState.liveData[deviceId], readings);
+    iotState.liveData[deviceId]._synced = new Date(timestamp).toLocaleTimeString('en-IN',
+      { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    updateMetricCells(deviceId);
+    const ap = document.querySelector('#patient-main .subpage.active');
+    if (ap && ap.id === 'pp-entry')     fillFromDevice(deviceId);
+    if (ap && ap.id === 'pp-dashboard') renderIotDashWidget();
+    buildSyncSummary();
+  });
+
+  socket.on('patient_updated', () => {
+    if (!currentUser || currentUser.role !== 'admin') return;
+    const ap = document.querySelector('#admin-main .subpage.active');
+    if (!ap) return;
+    const n = ap.id.replace('ap-', '');
+    if (n === 'overview') refreshAdminOverview();
+    if (n === 'patients') refreshPatientTable();
+    if (n === 'alerts')   refreshAlerts();
+  });
+})();
+
+/* iotState and IoT functions declared below in the Web Bluetooth engine section */
+
+
+
+function renderDeviceGrid() {
+  const grid = document.getElementById('device-grid');
+  if (!grid) return;
+  grid.innerHTML = IOT_DEVICES.map(dev => buildDeviceCard(dev)).join('');
+}
+
+function buildDeviceCard(dev) {
+  const connected  = !!iotState.connected[dev.id];
+  const liveDat    = iotState.liveData[dev.id] || {};
+  const stateClass = connected ? 'connected' : '';
+  const batColor   = dev.battery >= 60 ? '#00ff9d' : dev.battery >= 30 ? '#ff9f43' : '#ff4757';
+  const batWidth   = dev.battery ? dev.battery + '%' : '0%';
+  const checked    = connected ? 'checked' : '';
+
+  // Live metric cells
+  const metricCells = Object.entries(dev.fields).slice(0, 4).map(([key, f]) => {
+    const val = liveDat[key];
+    return `<div class="dm-cell">
+      <div class="dm-label">${f.label}</div>
+      <div class="dm-value${dev.pacemakerCard?' warn':' pulse'}">${val !== undefined ? val + ' <span style="font-size:0.55rem;opacity:0.7">' + f.unit + '</span>' : 'N/A'}</div>
+    </div>`;
+  }).join('');
+
+  const pacer = dev.pacemakerCard ? `<div class="pacemaker-alert">Implant telemetry. Use an approved reader.</div>` : '';
+  const warning = dev.warning ? `<div style="font-family:var(--mono);font-size:0.6rem;color:var(--warn);margin-top:6px;line-height:1.5">${dev.warning}</div>` : '';
+
+  return `
+  <div class="device-card ${dev.class} ${stateClass}" id="dc-${dev.id}">
+    <div class="device-icon-wrap">
+      <div class="device-icon">${dev.icon}</div>
+      <label class="toggle-switch" title="${connected ? 'Disconnect' : 'Connect'} ${dev.name}">
+        <input type="checkbox" id="toggle-${dev.id}" ${checked} onchange="toggleDevice('${dev.id}')">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>
+    <div class="device-name">${dev.name}</div>
+    <div class="device-model">${dev.model}</div>
+    <div class="device-status-line">
+      <div class="status-dot ${connected ? 'on' : ''}"></div>
+      <span id="status-text-${dev.id}">${connected ? 'Connected' : 'Disconnected'}</span>
+    </div>
+    ${dev.battery !== null ? `
+    <div class="battery-strip">
+      <span class="battery-icon"></span>
+      <div class="battery-bar-bg"><div class="battery-bar-fill" style="width:${batWidth};background:${batColor}"></div></div>
+      <span class="battery-label">${dev.battery}%</span>
+    </div>` : '<div class="battery-strip"><span style="font-family:var(--mono);font-size:0.6rem;color:var(--text3)">Mains powered</span></div>'}
+    <div class="device-metrics" id="metrics-${dev.id}">${metricCells}</div>
+    <div class="device-wave" id="wave-${dev.id}">
+      <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+      <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+      <div class="wave-bar"></div><div class="wave-bar"></div>
+    </div>
+    ${pacer}
+    ${warning}
+    <div class="last-synced" id="synced-${dev.id}">${connected && liveDat._synced ? 'Last synced: ' + liveDat._synced : ''}</div>
+    <button class="btn-sync" id="sync-btn-${dev.id}" onclick="syncDevice('${dev.id}')"> Sync Now</button>
+  </div>`;
+}
+
+/* Clear IoT-filled fields */
+function clearIotFields() {
+  document.querySelectorAll('.iot-filled').forEach(el => {
+    el.value = '';
+    el.classList.remove('iot-filled');
+  });
+  document.querySelectorAll('.field-iot-tag').forEach(t => t.style.display = 'none');
+  const banner = document.getElementById('entry-iot-banner');
+  if (banner) banner.classList.remove('visible');
+  toast('IoT auto-fill cleared.');
+}
+
+
+
+function updateSyncAllButton() {
+  const hasConnected = Object.values(iotState.connected).some(Boolean);
+  const btn = document.getElementById('btn-sync-all');
+  if (!btn) return;
+  btn.style.opacity = hasConnected ? '1' : '0.4';
+  btn.style.pointerEvents = hasConnected ? 'auto' : 'none';
+}
+
+function updateNavBadge() {
+  const count = Object.values(iotState.connected).filter(Boolean).length;
+  const badge = document.getElementById('iot-nav-badge');
+  if (!badge) return;
+  badge.style.display = count ? 'inline-block' : 'none';
+}
+
+
+function renderIotDashWidget() {
+  const connectedDevs = IOT_DEVICES.filter(d => iotState.connected[d.id]);
+  const existingWidget = document.getElementById('dash-iot-widget');
+
+  if (!connectedDevs.length) {
+    if (existingWidget) existingWidget.remove();
+    return;
+  }
+
+  const html = `
+  <div class="iot-dash-widget gap-24" id="dash-iot-widget" style="margin-top:20px">
+    <div class="card-title" style="margin-bottom:16px"><span style="color:var(--pulse)">◉</span> &nbsp;Live device readings
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px">
+      ${connectedDevs.map(dev => {
+        const dat = iotState.liveData[dev.id] || {};
+        return Object.entries(dev.fields).slice(0,2).map(([key,f]) => `
+          <div class="dm-cell" style="padding:10px 12px">
+            <div class="dm-label">${dev.icon} ${f.label}${dat._bt ? " (Bluetooth)" : ""}</div>
+            <div class="dm-value ${dev.pacemakerCard?'warn':'pulse'}" style="font-size:1rem">${dat[key] !== undefined ? dat[key] + ' <span style="font-size:0.6rem;opacity:0.6">' + f.unit + '</span>' : 'N/A'}</div>
+          </div>`).join('');
+      }).join('')}
+    </div>
+    <div style="font-family:var(--mono);font-size:0.6rem;color:var(--text3);margin-top:8px">
+      ${connectedDevs.map(d => d.name).join(', ')}
+    </div>
+  </div>`;
+
+  if (existingWidget) existingWidget.outerHTML = html;
+  else {
+    const dashContent = document.getElementById('pt-dash-content');
+    if (dashContent) dashContent.insertAdjacentHTML('beforeend', html);
+  }
+}
+
+
+
+
+
+const IOT_DEVICES = [
+  {
+    id:'smartwatch', name:'Smart Watch', model:'Compatible BLE heart-rate device', icon:'⌚',
+    pacemakerCard:false, battery:87,
+    description:'Heart-rate readings from a compatible Bluetooth Low Energy device. Other values use the simulation fallback.',
+    fields:{
+      heart_rate:    {id:'e-hr',    label:'HR',    unit:'bpm',   tag:'hr-iot',     range:[55,110]},
+      blood_pressure:{id:'e-bp',    label:'BP',    unit:'mmHg',  tag:'bp-iot',     range:[100,160]},
+      sleep_hours:   {id:'e-sleep', label:'Sleep', unit:'hrs',   tag:'sleep-iot',  range:[4,10]},
+      stress_level:  {id:'e-stress',label:'HRV',  unit:'/10',   tag:'stress-iot', range:[1,9]},
+      exercise_hours:{id:'e-exr',   label:'Exr',  unit:'h/wk',  tag:'exr-iot',    range:[0,14]},
+    },
+    btServices:['heart_rate','blood_pressure','user_data'],
+  },
+  {
+    id:'smartring', name:'Smart Ring', model:'Compatible BLE device', icon:'💍',
+    pacemakerCard:false, battery:62,
+    description:'Attempts to read a standard BLE heart-rate service; unsupported readings use simulation.',
+    fields:{
+      heart_rate:    {id:'e-hr',    label:'HR',    unit:'bpm',  tag:'hr-iot',    range:[58,105]},
+      blood_pressure:{id:'e-bp',    label:'BP',    unit:'mmHg', tag:'bp-iot',    range:[100,155]},
+      sleep_hours:   {id:'e-sleep', label:'Sleep', unit:'hrs',  tag:'sleep-iot', range:[5,9]},
+      stress_level:  {id:'e-stress',label:'Stress',unit:'/10', tag:'stress-iot',range:[1,8]},
+    },
+    btServices:['heart_rate','user_data'],
+  },
+  {
+    id:'cgm', name:'Glucose Monitor', model:'Simulation profile', icon:'🩸',
+    pacemakerCard:false, battery:94,
+    description:'Demonstration glucose values generated by the application. No vendor-specific CGM integration is included.',
+    fields:{
+      blood_sugar:{id:'e-bs',    label:'Glucose',unit:'mg/dL',tag:'bs-iot', range:[70,200]},
+      hba1c:      {id:'e-hba1c',label:'HbA1c', unit:'%',     tag:null,     range:[4.5,8.5]},
+    },
+    btServices:[], bluetooth:false,
+  },
+  {
+    id:'bpcuff', name:'BP Monitor', model:'Compatible BLE blood-pressure device', icon:'🫀',
+    pacemakerCard:false, battery:78,
+    description:'Attempts to read standard BLE blood-pressure and heart-rate services.',
+    fields:{
+      blood_pressure:{id:'e-bp',label:'Systolic',unit:'mmHg',tag:'bp-iot',range:[95,165]},
+      heart_rate:    {id:'e-hr',label:'Pulse',   unit:'bpm', tag:'hr-iot',range:[56,105]},
+    },
+    btServices:['blood_pressure'],
+  },
+  {
+    id:'scale', name:'Smart Scale', model:'Simulation profile', icon:'⚖️',
+    pacemakerCard:false, battery:null,
+    description:'Demonstration BMI values generated by the application. No scale-specific data parser is included.',
+    fields:{
+      bmi:{id:'e-bmi',label:'BMI',unit:'kg/m²',tag:'bmi-iot',range:[17,38]},
+    },
+    btServices:[], bluetooth:false,
+  },
+  {
+    id:'pacemaker', name:'Cardiac Monitor', model:'Simulation only', icon:'🔋',
+    pacemakerCard:true, battery:91,
+    description:'A simulated cardiac-monitor profile. This is not an interface for an implantable medical device.',
+    warning:'Simulation only. Do not connect this profile to an implantable medical device.',
+    fields:{
+      heart_rate:    {id:'e-hr',label:'Paced HR',unit:'bpm', tag:'hr-iot',range:[60,90]},
+      blood_pressure:{id:'e-bp',label:'Avg MAP', unit:'mmHg',tag:'bp-iot',range:[90,140]},
+    },
+    btServices:[], bluetooth:false,
+  },
+];
+
+const iotState = { connected:{}, liveData:{}, intervals:{}, btDevices:{} };
+
+async function connectBluetooth(devId) {
+  const dev = IOT_DEVICES.find(d=>d.id===devId);
+  if (!dev) return false;
+  if (dev.bluetooth === false) {
+    toast(`${dev.name} is available in simulation mode only.`);
+    return false;
+  }
+
+  if (typeof navigator.bluetooth === 'undefined' || !navigator.bluetooth) {
+    toast(' Web Bluetooth is unavailable in this browser. Simulation mode will be used.');
+    return false;
+  }
+
+  // Smooth fallback if bluetooth is physically disabled on the system
+  if (navigator.bluetooth.getAvailability) {
+    const isAvail = await navigator.bluetooth.getAvailability();
+    if (!isAvail) {
+      toast(` Bluetooth is off. Connecting ${dev.name} in Simulation Mode.`);
+      return false;
+    }
+  }
+
+  try {
+    const opts = {
+      acceptAllDevices: true
+    };
+    // Include optionalServices if there's any standard GATT service we might probe
+    if (dev.btServices && dev.btServices.length) {
+      opts.optionalServices = dev.btServices;
+    }
+    const btDev = await navigator.bluetooth.requestDevice(opts);
+    iotState.btDevices[devId] = btDev;
+    const server = await btDev.gatt.connect();
+    let hasSupportedCharacteristic = false;
+
+    // Heart Rate measurement (GATT standard)
+    if (dev.btServices.includes('heart_rate')) {
+      try {
+        const svc  = await server.getPrimaryService('heart_rate');
+        const char = await svc.getCharacteristic('heart_rate_measurement');
+        await char.startNotifications();
+        hasSupportedCharacteristic = true;
+        char.addEventListener('characteristicvaluechanged', evt => {
+          const d = evt.target.value;
+          const flags = d.getUint8(0);
+          const hr = (flags & 0x01) ? d.getUint16(1, true) : d.getUint8(1);
+          if (!iotState.liveData[devId]) iotState.liveData[devId]={};
+          iotState.liveData[devId].heart_rate = hr;
+          iotState.liveData[devId]._bt = true;
+          iotState.liveData[devId]._synced = new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+          updateMetricCells(devId);
+        });
+      } catch(e) { /* may need pairing */ }
+    }
+
+    // Blood Pressure (GATT standard notify)
+    if (dev.btServices.includes('blood_pressure')) {
+      try {
+        const svc  = await server.getPrimaryService('blood_pressure');
+        const char = await svc.getCharacteristic('blood_pressure_measurement');
+        await char.startNotifications();
+        hasSupportedCharacteristic = true;
+        char.addEventListener('characteristicvaluechanged', evt => {
+          const d = evt.target.value;
+          const raw = d.getUint16(1, true);
+          let mantissa = raw & 0x0fff;
+          if (mantissa >= 0x0800) mantissa -= 0x1000;
+          let exponent = (raw >> 12) & 0x0f;
+          if (exponent >= 0x08) exponent -= 0x10;
+          const systolic = mantissa * Math.pow(10, exponent);
+          if (!iotState.liveData[devId]) iotState.liveData[devId]={};
+          iotState.liveData[devId].blood_pressure = Math.round(systolic);
+          iotState.liveData[devId]._bt = true;
+          updateMetricCells(devId);
+        });
+      } catch(e) {}
+    }
+
+    // Glucose (GATT)
+    if (dev.btServices.includes('glucose')) {
+      try {
+        const svc  = await server.getPrimaryService('glucose');
+        const char = await svc.getCharacteristic('glucose_measurement');
+        await char.startNotifications();
+        hasSupportedCharacteristic = true;
+        char.addEventListener('characteristicvaluechanged', evt => {
+          const d = evt.target.value;
+          const flags = d.getUint8(0);
+          const glucoseRaw = d.getUint16(3, true);
+          const glucose = glucoseRaw * Math.pow(10, d.getInt8(5)); // SFLOAT
+          if (!iotState.liveData[devId]) iotState.liveData[devId]={};
+          iotState.liveData[devId].blood_sugar = Math.round(glucose * 18); // mmolmg/dL
+          iotState.liveData[devId]._bt = true;
+          updateMetricCells(devId);
+        });
+      } catch(e) {}
+    }
+
+    if (!hasSupportedCharacteristic) {
+      try { if (btDev.gatt.connected) btDev.gatt.disconnect(); } catch (e) {}
+      delete iotState.btDevices[devId];
+      toast(`${dev.name} does not expose a supported service. Using simulation mode.`);
+      return false;
+    }
+    toast(' '+dev.name+' paired via Bluetooth!');
+    return true;
+  } catch(err) {
+    // User cancelled or the device is unsupported. Clean up and use simulation.
+    const failedDevice = iotState.btDevices[devId];
+    if (failedDevice) {
+      try { if (failedDevice.gatt && failedDevice.gatt.connected) failedDevice.gatt.disconnect(); } catch (e) {}
+      delete iotState.btDevices[devId];
+    }
+    toast(` ${dev.name} is using simulation mode.`);
+    return false;
+  }
+}
+
+/* Generate simulated sensor readings. */
+function simulateSensorReading(devId) {
+  const dev = IOT_DEVICES.find(d=>d.id===devId);
+  if (!dev) return;
+  if (!iotState.liveData[devId]) iotState.liveData[devId]={};
+  Object.entries(dev.fields).forEach(([key,f])=>{
+    const [lo,hi]=f.range;
+    const cur = iotState.liveData[devId][key];
+    if (cur !== undefined) {
+      // Realistic drift: ±2% from previous reading (like real sensor stream)
+      const jitter = (Math.random()-.5) * 0.04 * (hi-lo);
+      iotState.liveData[devId][key] = +Math.min(hi, Math.max(lo, cur+jitter)).toFixed(1);
+    } else {
+      // First reading: random value in plausible range
+      iotState.liveData[devId][key] = +(lo + Math.random()*(hi-lo)).toFixed(1);
+    }
+  });
+  iotState.liveData[devId]._synced = new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  iotState.liveData[devId]._bt = false;
+}
+
+async function toggleDevice(devId) {
+  const dev  = IOT_DEVICES.find(d=>d.id===devId);
+  const cb   = document.getElementById('toggle-'+devId);
+  const card = document.getElementById('dc-'+devId);
+  const stxt = document.getElementById('status-text-'+devId);
+  if (!dev || !cb) return;
+
+  if (cb.checked) {
+    if(stxt) stxt.textContent='Connecting...';
+    const dot = card && card.querySelector('.status-dot');
+    if(dot) dot.className='status-dot sync';
+
+    // Attempt real Bluetooth first
+    const btOk = await connectBluetooth(devId);
+
+    // Generate initial sensor data
+    if (!btOk || !iotState.liveData[devId]) simulateSensorReading(devId);
+
+    iotState.connected[devId] = true;
+    if (window._iotSocket && currentUser?.patientId) {
+      if (!window._iotSocket.connected) window._iotSocket.connect();
+      else window._iotSocket.emit('device_connect', { patientId: currentUser.patientId, deviceId: devId });
+    }
+    if(stxt) stxt.textContent = (iotState.liveData[devId]?._bt) ? 'Bluetooth connected' : 'Simulation active';
+    if(dot)  dot.className = 'status-dot on';
+    if(card) card.classList.add('connected');
+
+    // Start continuous polling interval (3s like real wearable)
+    iotState.intervals[devId] = setInterval(()=>{
+      if (!iotState.btDevices[devId]) {
+        simulateSensorReading(devId);
+        updateMetricCells(devId);
+      }
+    }, 3000);
+
+    updateSyncAllButton(); updateNavBadge();
+    toast(dev.name+' connected.');
+    updateMetricCells(devId);
+
+  } else {
+    // Disconnect
+    if (window._iotSocket && currentUser?.patientId) {
+      window._iotSocket.emit('device_disconnect', { patientId: currentUser.patientId, deviceId: devId });
+    }
+    if (iotState.btDevices[devId]) {
+      try { if(iotState.btDevices[devId].gatt.connected) await iotState.btDevices[devId].gatt.disconnect(); } catch(e){}
+      delete iotState.btDevices[devId];
+    }
+    clearInterval(iotState.intervals[devId]);
+    iotState.connected[devId] = false;
+    delete iotState.liveData[devId];
+    if(stxt) stxt.textContent='Disconnected';
+    const dot = card && card.querySelector('.status-dot');
+    if(dot)  dot.className='status-dot';
+    if(card) card.classList.remove('connected','syncing');
+    const se=document.getElementById('synced-'+devId); if(se) se.textContent='';
+    updateSyncAllButton(); updateNavBadge();
+    toast(dev.name+' disconnected.');
+    clearIotTagsForDev(devId);
+  }
+}
+
+function syncDevice(devId) {
+  const dev=IOT_DEVICES.find(d=>d.id===devId);
+  if(!dev||!iotState.connected[devId]) return;
+  const card=document.getElementById('dc-'+devId);
+  const syncBtn=document.getElementById('sync-btn-'+devId);
+  const stxt=document.getElementById('status-text-'+devId);
+  const dot=card&&card.querySelector('.status-dot');
+
+  if(card) card.classList.add('syncing');
+  if(stxt) stxt.textContent='Syncing...';
+  if(dot)  dot.className='status-dot sync';
+  if(syncBtn) syncBtn.textContent='Syncing...';
+
+  setTimeout(()=>{
+    if(!iotState.connected[devId]) return;
+    if(!iotState.btDevices[devId]) simulateSensorReading(devId);
+    updateMetricCells(devId);
+    if(card) card.classList.remove('syncing');
+    if(dot)  dot.className='status-dot on';
+    if(stxt) stxt.textContent=(iotState.liveData[devId]?._bt)?'Bluetooth connected':'Simulation active';
+    if(syncBtn) syncBtn.textContent='Sync Now';
+    fillFromDevice(devId);
+    toast(dev.name+' synced. Health form updated.');
+  }, 1200 + Math.random()*600);
+}
+
+function syncAllDevices() {
+  const ids = Object.keys(iotState.connected).filter(id => iotState.connected[id]);
+  if (!ids.length) return;
+
+  let completed = 0;
+  const finish = () => {
+    const goButton = document.getElementById('btn-go-entry');
+    if (goButton) goButton.style.display = 'inline-block';
+    buildSyncSummary();
+    toast('Connected devices synced. Review Data Entry.');
+  };
+
+  ids.forEach((id, index) => {
+    setTimeout(() => {
+      if (iotState.connected[id]) {
+        if (!iotState.btDevices[id]) simulateSensorReading(id);
+        updateMetricCells(id);
+        fillFromDevice(id);
+      }
+
+      completed += 1;
+      if (completed === ids.length) finish();
+    }, index * 450);
+  });
+}
+
+function fillFromDevice(devId) {
+  const dev=IOT_DEVICES.find(d=>d.id===devId);
+  const dat=iotState.liveData[devId];
+  if(!dev||!dat) return;
+  let n=0;
+  Object.entries(dev.fields).forEach(([key,f])=>{
+    const val=dat[key]; if(val===undefined) return;
+    const el=document.getElementById(f.id);
+    if(el){ el.value=val; el.classList.add('iot-filled'); setTimeout(()=>el.classList.remove('iot-filled'),4000); n++; }
+    if(f.tag){ const t=document.getElementById(f.tag); if(t) t.style.display='inline-flex'; }
+  });
+  if(n>0){
+    ['vitals-iot-tag','lifestyle-iot-tag'].forEach(id=>{const t=document.getElementById(id);if(t)t.style.display='inline-flex';});
+    const banner=document.getElementById('entry-iot-banner');
+    if(banner){
+      const names=IOT_DEVICES.filter(d=>iotState.connected[d.id]).map(d=>d.name+(iotState.liveData[d.id]?._bt?' (Bluetooth)':' (Simulation)')).join(', ');
+      const txt=document.getElementById('entry-iot-banner-text');
+      if(txt) txt.textContent='Live data from: '+names;
+      banner.classList.add('visible');
+    }
+  }
+}
+
+function clearIotTagsForDev(devId) {
+  const stillAny=IOT_DEVICES.some(d=>d.id!==devId&&iotState.connected[d.id]);
+  if(!stillAny){ clearIotFields(); }
+}
+
+function updateMetricCells(devId) {
+  const dev=IOT_DEVICES.find(d=>d.id===devId);
+  const dat=iotState.liveData[devId]||{};
+  const cells=document.getElementById('metrics-'+devId);
+  if(!cells||!dev) return;
+  cells.innerHTML=Object.entries(dev.fields).slice(0,4).map(([key,f])=>{
+    const val=dat[key];
+    return `<div class="dm-cell"><div class="dm-label">${dat._bt?'Bluetooth ':''}${f.label}</div><div class="dm-value${dev.pacemakerCard?' warn':' pulse'}">${val!==undefined?val+' <span style="font-size:.52rem;opacity:.7">'+f.unit+'</span>':'N/A'}</div></div>`;
+  }).join('');
+  const se=document.getElementById('synced-'+devId);
+  if(se&&dat._synced) se.textContent=(dat._bt?'Bluetooth: ':'Simulation: ')+dat._synced;
+}
+
+function buildSyncSummary() {
+  const widget=document.getElementById('iot-summary-widget');
+  const grid  =document.getElementById('iot-summary-grid');
+  if(!widget||!grid) return;
+  const items=[];
+  IOT_DEVICES.forEach(dev=>{
+    if(!iotState.connected[dev.id]) return;
+    const dat=iotState.liveData[dev.id]||{};
+    Object.entries(dev.fields).slice(0,2).forEach(([key,f])=>{
+      const val=dat[key];
+      if(val!==undefined) items.push({label:f.label+' ('+dev.name+')',value:val+' '+f.unit,isPacer:dev.pacemakerCard,source:dat._bt?'Bluetooth':'Simulation'});
+    });
+  });
+  grid.innerHTML=items.slice(0,8).map(it=>`<div class="dm-cell" style="padding:10px 12px"><div class="dm-label">${it.label}</div><div class="dm-value ${it.isPacer?'warn':'pulse'}" style="font-size:.95rem">${it.value}</div><div class="dm-label">${it.source}</div></div>`).join('')||'<p class="dm-label">No readings available yet.</p>';
+  widget.style.display='block';
+}
+
+
+
+
+</script>
+</body>
+</html>
