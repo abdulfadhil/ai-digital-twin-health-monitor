@@ -1,4 +1,6 @@
-﻿# AI Driven Digital Twin Health Monitor
+# AI Driven Digital Twin Health Monitor
+
+[![Tests](https://github.com/abdulfadhil/ai-digital-twin-health-monitor/actions/workflows/tests.yml/badge.svg)](https://github.com/abdulfadhil/ai-digital-twin-health-monitor/actions/workflows/tests.yml)
 
 A healthcare monitoring project developed in March 2026 using Python and machine learning. It combines disease risk prediction, patient health tracking, simulated IoT monitoring, and digital twin concepts in a web application.
 
@@ -9,6 +11,15 @@ Health information is often spread across different records and monitoring tools
 ## Solution
 
 This project brings health information and machine learning predictions into one dashboard. It uses separate models to estimate the risk of heart disease, diabetes, and stroke. Users can track health measurements, maintain patient profiles, monitor simulated device readings, and explore what-if scenarios to see how changes in health inputs affect predictions.
+
+## Features
+
+- **Disease risk prediction:** Estimates heart disease, diabetes, and stroke risk using saved machine learning models.
+- **Patient health tracking:** Maintains patient profiles and health measurements.
+- **Digital twin snapshots:** Supports patient-specific health state tracking.
+- **Simulated IoT monitoring:** Displays simulated device readings; physical-device integration is experimental.
+- **What-if simulation:** Explores how changes in health inputs affect model predictions.
+- **Data visualisation:** Presents health information through dashboard views and charts.
 
 ## Screenshots
 
@@ -113,7 +124,7 @@ ai-digital-twin-health-monitor/
 
 ## Limitations
 
-This is an academic prototype. Model predictions are not clinically validated or medical diagnoses. Device readings are simulated, Bluetooth support is experimental, and the digital twin is not a validated physiological simulator.
+This is an academic prototype. Model predictions are not clinically validated or medical diagnoses. Device readings are simulated, Bluetooth support is experimental, and the digital twin is not a validated physiological simulator. The original training datasets and a separate model evaluation report are not included in this repository.
 
 ## License
 
