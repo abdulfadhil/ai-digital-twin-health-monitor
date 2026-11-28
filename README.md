@@ -1,6 +1,5 @@
 # AI Driven Digital Twin Health Monitor
 
-[![Tests](https://github.com/abdulfadhil/ai-digital-twin-health-monitor/actions/workflows/tests.yml/badge.svg)](https://github.com/abdulfadhil/ai-digital-twin-health-monitor/actions/workflows/tests.yml)
 
 A healthcare monitoring project developed in March 2026 using Python and machine learning. It combines disease risk prediction, patient health tracking, simulated IoT monitoring, and digital twin concepts in a web application.
 
