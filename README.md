@@ -23,11 +23,41 @@ The server sensor feed uses simulated data. The browser includes an experimental
 
 ## Screenshots
 
-These images show sample output from a demonstration profile. They do not contain real patient data.
+The following screenshots demonstrate the application's interface using a demonstration environment. They do not contain real patient data.
 
-![Sample health dashboard](Documentation/Images/SampleDashboard.png)
+### Application Interface
 
-![Sample simulation](Documentation/Images/SampleSimulation.png)
+**Login**
+
+![Login](Documentation/Images/Application%20Login.png)
+
+**Dashboard**
+
+![Dashboard](Documentation/Images/Patient%20Dashboard.png)
+
+**IoT Devices**
+
+![IoT Devices](Documentation/Images/Connected%20IoT%20Devices.png)
+
+**Log Today's Data**
+
+![Log Today's Data](Documentation/Images/Daily%20Health%20Data%20Entry.png)
+
+**Risk Analysis**
+
+![Risk Analysis](Documentation/Images/Health%20Risk%20Analysis.png)
+
+**Recommendations**
+
+![Recommendations](Documentation/Images/Health%20Recommendations.png)
+
+**What-If Simulator**
+
+![What-If Simulator](Documentation/Images/What%20If%20Scenario%20Simulator.png)
+
+**History**
+
+![History](Documentation/Images/Patient%20Health%20History.png)
 
 ## Project structure
 
@@ -36,7 +66,7 @@ These images show sample output from a demonstration profile. They do not contai
 * `modules/` contains patient data, prediction, digital twin and simulation logic.
 * `utils/` contains shared helpers.
 * `tests/` contains automated tests.
-* `Documentation/Images/` contains sample application charts.
+* `Documentation/Images/` contains application screenshots.
 * `.github/workflows/` contains the automated test workflow.
 * `main.py` starts the terminal application.
 * `realtime_runner.py` processes patient records from a CSV file.

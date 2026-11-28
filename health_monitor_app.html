@@ -437,7 +437,6 @@ body {
 .stat-tile.warn::before  { background: var(--warn); }
 .stat-tile.danger::before{ background: var(--danger); }
 .stat-tile.info::before  { background: var(--pulse); }
-.stat-tile.violet::before{ background: var(--violet); }
 
 .stat-label {
   font-family: var(--mono);
@@ -622,7 +621,6 @@ body {
 .info-box.info    { background: rgba(0,212,255,0.07); border: 1px solid rgba(0,212,255,0.2); color: var(--pulse); }
 .info-box.warning { background: rgba(255,159,67,0.07); border: 1px solid rgba(255,159,67,0.2); color: var(--warn); }
 .info-box.success { background: rgba(0,255,157,0.07); border: 1px solid rgba(0,255,157,0.2); color: var(--bio); }
-.info-box.locked  { background: rgba(162,155,254,0.07); border: 1px solid rgba(162,155,254,0.2); color: var(--violet); }
 
 .rec-list { list-style: none; }
 .rec-list li {
@@ -718,7 +716,6 @@ canvas { display: block; }
 .empty-state .ei { font-size: 2.5rem; margin-bottom: 12px; opacity: 0.5; }
 .empty-state p { font-size: 0.82rem; }
 
-.divider { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
 
 .gap-20 { margin-bottom: 20px; }
 .gap-24 { margin-bottom: 24px; }
@@ -735,57 +732,8 @@ canvas { display: block; }
 
 
 /* Device panel strip on entry page */
-.iot-panel {
-  background: linear-gradient(135deg, #0a1628 0%, #0d1f35 100%);
-  border: 1px solid #1e3a5f;
-  border-radius: var(--r2);
-  padding: 20px 24px;
-  margin-bottom: 22px;
-  position: relative;
-  overflow: hidden;
-}
-.iot-panel::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0; height: 2px;
-  background: linear-gradient(90deg, var(--pulse), var(--bio), var(--pulse));
-  background-size: 200% 100%;
-  animation: shimmer 3s linear infinite;
-}
-@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
 
-.iot-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 18px;
-}
-.iot-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--pulse);
-}
-.iot-title .iot-dot {
-  width: 8px; height: 8px; border-radius: 50%;
-  background: var(--pulse);
-  animation: blink 1.4s ease-in-out infinite;
-}
-.iot-status-bar {
-  font-family: var(--mono);
-  font-size: 0.62rem;
-  color: var(--text3);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.iot-status-bar .connected { color: var(--bio); }
-.iot-status-bar .disconnected { color: var(--text3); }
+
 
 /* Device grid */
 .device-grid {
@@ -1005,8 +953,7 @@ canvas { display: block; }
 .device-card.connected .btn-sync,
 .device-card.syncing .btn-sync { display: block; }
 .btn-sync:hover { background: rgba(0,212,255,0.15); border-color: var(--pulse); }
-.btn-sync.syncing-anim { animation: syncSpin 0.6s linear infinite; }
-@keyframes syncSpin { from{letter-spacing:0.08em} 50%{letter-spacing:0.2em} to{letter-spacing:0.08em} }
+
 
 /* Live data banner */
 .iot-live-banner {
@@ -2996,6 +2943,7 @@ function buildDeviceCard(dev) {
   const connected  = !!iotState.connected[dev.id];
   const liveDat    = iotState.liveData[dev.id] || {};
   const stateClass = connected ? 'connected' : '';
+  const deviceTypeClass = dev.pacemakerCard ? 'pacemaker-card' : '';
   const batColor   = dev.battery >= 60 ? '#00ff9d' : dev.battery >= 30 ? '#ff9f43' : '#ff4757';
   const batWidth   = dev.battery ? dev.battery + '%' : '0%';
   const checked    = connected ? 'checked' : '';
@@ -3013,7 +2961,7 @@ function buildDeviceCard(dev) {
   const warning = dev.warning ? `<div style="font-family:var(--mono);font-size:0.6rem;color:var(--warn);margin-top:6px;line-height:1.5">${dev.warning}</div>` : '';
 
   return `
-  <div class="device-card ${dev.class} ${stateClass}" id="dc-${dev.id}">
+  <div class="device-card ${deviceTypeClass} ${stateClass}" id="dc-${dev.id}">
     <div class="device-icon-wrap">
       <div class="device-icon">${dev.icon}</div>
       <label class="toggle-switch" title="${connected ? 'Disconnect' : 'Connect'} ${dev.name}">

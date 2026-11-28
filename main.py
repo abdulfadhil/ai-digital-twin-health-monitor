@@ -3,28 +3,25 @@ from __future__ import annotations
 
 import os
 import sys
+import traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from config import SIMULATION_SCENARIOS
+from modules.ai_predictor import AIPredictor
+from modules.dashboard import Dashboard
 from modules.data_collector import DataCollector
 from modules.digital_twin import DigitalTwin
-from modules.ai_predictor import AIPredictor
 from modules.simulation_engine import SimulationEngine
-from modules.dashboard import Dashboard
-from utils.helpers import (
-    print_banner, print_menu, risk_color_label,
-    probability_bar, section_header, confirm,
-)
+from utils.helpers import print_banner, print_menu, section_header
 
 
-# Application state
 class App:
     def __init__(self):
         self.collector = DataCollector()
         self.predictor = AIPredictor()
-        self.twin:   DigitalTwin  | None = None
-        self.report                       = None
+        self.twin: DigitalTwin | None = None
+        self.report = None
 
         if not self.predictor.models_loaded:
             print("\n    Trained models not found.")
@@ -39,8 +36,8 @@ class App:
 
     def _enter_patient(self) -> None:
         section_header("New Patient Data Entry")
-        patient    = self.collector.collect()
-        self.twin  = DigitalTwin(patient)
+        patient = self.collector.collect()
+        self.twin = DigitalTwin(patient)
         self.report = None
         print(f"\n  Health Score: {self.twin.health_score():.1f} / 100")
 
@@ -48,6 +45,7 @@ class App:
         if self.twin is None:
             print("    No patient loaded. Please enter patient data first.")
             return
+
         section_header("AI Risk Prediction")
         self.report = self.predictor.predict(self.twin.current, self.twin)
         self.report.print_report()
@@ -56,6 +54,7 @@ class App:
         if self.twin is None:
             print("    No patient loaded.")
             return
+
         section_header("Scenario Simulation")
         engine = SimulationEngine(self.twin, self.predictor)
 
@@ -70,8 +69,8 @@ class App:
         if sid == 0:
             results = engine.run_all_scenarios()
             print("\nScenario Comparison")
-            for r in results:
-                r.print_summary()
+            for result in results:
+                result.print_summary()
         else:
             result = engine.run_scenario(sid)
             result.print_summary()
@@ -80,6 +79,7 @@ class App:
         if self.twin is None:
             print("    No patient loaded.")
             return
+
         section_header("Monte Carlo Analysis")
         engine = SimulationEngine(self.twin, self.predictor)
 
@@ -89,27 +89,28 @@ class App:
 
         print("  Iterations (default=1000): ", end="")
         raw2 = input().strip()
-        iters = int(raw2) if raw2.isdigit() else 1000
+        iterations = int(raw2) if raw2.isdigit() else 1000
 
-        print(f"\n  Running {iters} iterations...")
-        mc = engine.monte_carlo(scenario_id=sid, iterations=iters)
+        print(f"\n  Running {iterations} iterations...")
+        mc = engine.monte_carlo(scenario_id=sid, iterations=iterations)
         mc.print_report()
 
     def _generate_charts(self) -> None:
         if self.twin is None:
             print("    No patient loaded.")
             return
+
         if self.report is None:
             print("    Running prediction first...")
             self.report = self.predictor.predict(self.twin.current, self.twin)
 
         section_header("Generating Dashboard Charts")
-        engine  = SimulationEngine(self.twin, self.predictor)
+        engine = SimulationEngine(self.twin, self.predictor)
         results = engine.run_all_scenarios()
-        mc      = engine.monte_carlo()
+        mc = engine.monte_carlo()
 
         dash_path = Dashboard.generate_dashboard(self.report, self.twin)
-        sim_path  = Dashboard.generate_simulation(
+        sim_path = Dashboard.generate_simulation(
             results, mc, patient_id=self.twin.patient_id
         )
         print(f"\n    Dashboard: {dash_path}")
@@ -119,11 +120,14 @@ class App:
         if self.twin is None:
             print("    No patient loaded.")
             return
+
         section_header("Patient History")
         for i, snap in enumerate(self.twin.history):
-            print(f"  [{i + 1}] {snap.get('timestamp', '?')}  "
-                  f"  Health Score: {snap.get('health_score', 0):.1f}  "
-                  f"  Event: {snap.get('event', 'update')}")
+            print(
+                f"  [{i + 1}] {snap.get('timestamp', '?')}  "
+                f"  Health Score: {snap.get('health_score', 0):.1f}  "
+                f"  Event: {snap.get('event', 'update')}"
+            )
 
     def _train_models(self) -> None:
         section_header("Model Training")
@@ -133,13 +137,14 @@ class App:
 
         if choice == "2":
             from models.real_model_trainer import RealModelTrainer
+
             trainer = RealModelTrainer()
         else:
             from models.model_trainer import ModelTrainer
+
             trainer = ModelTrainer()
 
         trainer.train()
-        # Reload models after training
         self.predictor = AIPredictor()
         print("\n    Models reloaded.")
 
@@ -148,7 +153,9 @@ class App:
         path = input("  Enter CSV path: ").strip()
         if not path:
             return
+
         from realtime_runner import run_batch
+
         run_batch(path)
 
     def run(self) -> None:
@@ -181,9 +188,9 @@ class App:
                     handler()
                 except KeyboardInterrupt:
                     print("\n  (interrupted)")
-                except Exception as exc:
+                except Exception as exc:  # noqa: BLE001
                     print(f"\n  ✗  Error: {exc}")
-                    import traceback; traceback.print_exc()
+                    traceback.print_exc()
 
 
 if __name__ == "__main__":

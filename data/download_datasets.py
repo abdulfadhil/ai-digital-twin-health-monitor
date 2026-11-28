@@ -1,16 +1,16 @@
-"""
-Downloads heart.csv, diabetes.csv, stroke.csv into data/raw/.
-Falls back through a list of mirror URLs for each file.
-"""
+"""Download disease datasets into data/raw/, using mirror URLs as fallbacks."""
+
 from __future__ import annotations
 
 import os
 import sys
 import urllib.request
-import urllib.error
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+# isort: off
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from config import RAW_DATA_DIR
+# isort: on
+
 
 DATASETS = {
     "heart.csv": [
@@ -31,39 +31,52 @@ DATASETS = {
 
 
 def _download(url: str, dest: str) -> bool:
+    """Download a dataset from a URL and validate the resulting file."""
     try:
         print(f"  Trying: {url}")
         urllib.request.urlretrieve(url, dest)
+
         size = os.path.getsize(dest)
         if size < 500:
             os.remove(dest)
             return False
+
         print(f"    Downloaded ({size // 1024} KB)")
         return True
-    except (urllib.error.URLError, Exception) as e:
-        print(f"  ✗  Failed: {e}")
+
+    except (OSError, ValueError) as exc:
+        if os.path.exists(dest):
+            os.remove(dest)
+
+        print(f"  Failed: {exc}")
         return False
 
 
 def download_all() -> None:
+    """Download all configured datasets, skipping files that already exist."""
     os.makedirs(RAW_DATA_DIR, exist_ok=True)
 
-    for fname, urls in DATASETS.items():
-        dest = os.path.join(RAW_DATA_DIR, fname)
-        if os.path.exists(dest):
-            print(f"    {fname} already exists to skipping.")
+    for filename, urls in DATASETS.items():
+        destination = os.path.join(RAW_DATA_DIR, filename)
+
+        if os.path.exists(destination):
+            print(f"    {filename} already exists; skipping.")
             continue
 
-        print(f"\n  Downloading {fname}...")
+        print(f"\n  Downloading {filename}...")
         success = False
+
         for url in urls:
-            if _download(url, dest):
+            if _download(url, destination):
                 success = True
                 break
 
         if not success:
-            print(f"    All URLs failed for {fname}.")
-            print(f"     Run: python data/generate_real_format_data.py  to create a synthetic version.")
+            print(f"    All URLs failed for {filename}.")
+            print(
+                "    Run: python data/generate_real_format_data.py "
+                "to create a synthetic version."
+            )
 
     print("\n  Done.")
 

@@ -1,4 +1,3 @@
-
 APP_NAME    = "AI-Driven Digital Twin Health Monitor"
 APP_VERSION = "1.0.0"
 PATIENT_ID_PREFIX = "DT"
@@ -44,12 +43,6 @@ RISK_LABELS = {
     "critical": "CRITICAL",
 }
 
-RISK_COLORS = {
-    "LOW":      "green",
-    "MODERATE": "yellow",
-    "HIGH":     "orange",
-    "CRITICAL": "red",
-}
 
 HEALTH_SCORE_WEIGHTS = {
     "blood_pressure":  0.15,

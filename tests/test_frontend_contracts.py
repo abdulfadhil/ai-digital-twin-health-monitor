@@ -1,7 +1,7 @@
 """Regression checks for the browser-to-server integration points."""
-from pathlib import Path
 import re
 import unittest
+from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 HTML = (PROJECT_ROOT / "health_monitor_app.html").read_text(encoding="utf-8")

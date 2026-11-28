@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import platform
+
 from config import APP_NAME, APP_VERSION, RISK_THRESHOLDS
 
 _USE_COLOR = platform.system() != "Windows" or os.environ.get("FORCE_COLOR")
