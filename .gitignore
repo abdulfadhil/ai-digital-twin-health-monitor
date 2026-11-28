@@ -1,4 +1,4 @@
-# Python
+﻿# Python
 __pycache__/
 *.py[cod]
 .venv/
@@ -12,10 +12,9 @@ htmlcov/
 .mypy_cache/
 .pyright/
 
-# Secrets and local configuration
+# Local configuration and sensitive files
 .env
 .env.*
-!.env.example
 *.pem
 *.key
 
@@ -29,8 +28,6 @@ error_log.txt
 # Local datasets and generated outputs
 data/raw/*
 data/processed/*
-
-# Generated dashboard charts
 output_charts/
 
 # Editors and operating systems
@@ -39,15 +36,12 @@ output_charts/
 .DS_Store
 Thumbs.db
 
-# Local backups and verification output
+# Local backups
 *.bak
 *.backup
-windows-verification-report.txt
-TEST_REPORT.before-*.md
-health_monitor_app.before-*.html
-frontend-cleanup-backup*/
 
 # Build artifacts
 build/
 dist/
 *.egg-info/
+windows-verification-report.txt
